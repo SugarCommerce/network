@@ -15,6 +15,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Network\Referrer;
 
+use SugarCommerce\Network\Cookie;
 use SugarCommerce\Network\Referrer;
 
 /**
@@ -578,19 +579,9 @@ class FirstTouch {
 	}
 
 	/**
-	 * Send the cookie, and have it readable for the rest of this request.
-	 *
-	 * The superglobal first, and unconditionally: something made later in
-	 * this same request reads it from there. Slashed, because that is how
-	 * WordPress hands over every cookie that arrived with the request, and
-	 * current() takes the slashes off again.
-	 *
-	 * The header can only go out before the body; afterwards nothing can be
-	 * done about it, and it is not worth a warning.
-	 *
-	 * Never readable by script, and Lax rather than Strict: the visitor
-	 * comes back from a payment provider's domain, and Strict would drop the
-	 * cookie on that navigation -- the one journey that matters most.
+	 * Send the cookie, and have it readable for the rest of this request:
+	 * never readable by script, and Lax, so it survives the visitor's way
+	 * back from a payment provider's domain (Cookie::set()).
 	 *
 	 * @since 1.2.0
 	 *
@@ -599,30 +590,7 @@ class FirstTouch {
 	 * @return void
 	 */
 	protected function send( string $value ): void {
-		$clearing = '' === $value;
-
-		if ( $clearing ) {
-			unset( $_COOKIE[ $this->cookie ] );
-		} else {
-			$_COOKIE[ $this->cookie ] = wp_slash( $value );
-		}
-
-		if ( headers_sent() ) {
-			return;
-		}
-
-		setcookie(
-			$this->cookie,
-			$value,
-			[
-				'expires'  => $clearing ? time() - 3600 : time() + $this->lifetime,
-				'path'     => defined( 'COOKIEPATH' ) && COOKIEPATH ? COOKIEPATH : '/',
-				'domain'   => defined( 'COOKIE_DOMAIN' ) && COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
-				'secure'   => is_ssl(),
-				'httponly' => true,
-				'samesite' => 'Lax',
-			]
-		);
+		Cookie::set( $this->cookie, $value, $this->lifetime );
 	}
 
 	/**
