@@ -51,6 +51,46 @@ final readonly class UserAgent {
 	public const int MAX_LENGTH = 512;
 
 	/**
+	 * The logo in assets/agents for each browser, system and tool this
+	 * class names, by name. What is not here has none: Android's and GNU's
+	 * licences are not GPL-compatible, and Microsoft's are not in Simple
+	 * Icons. See assets/agents/README.md.
+	 *
+	 * @since 2.2.0
+	 */
+	public const array LOGOS = [
+		'Chrome'           => 'googlechrome',
+		'Safari'           => 'safari',
+		'Firefox'          => 'firefoxbrowser',
+		'Opera'            => 'opera',
+		'Samsung Internet' => 'samsung',
+		'DuckDuckGo'       => 'duckduckgo',
+		'Electron'         => 'electron',
+		'Google app'       => 'google',
+		'iOS WebView'      => 'apple',
+		'macOS'            => 'apple',
+		'iOS'              => 'apple',
+		'iPadOS'           => 'apple',
+		'ChromeOS'         => 'googlechrome',
+		'Linux'            => 'linux',
+		'HarmonyOS'        => 'harmonyos',
+		'curl'             => 'curl',
+		'python-requests'  => 'python',
+		'python-urllib'    => 'python',
+		'python-httpx'     => 'python',
+		'aiohttp'          => 'python',
+		'Go-http-client'   => 'go',
+		'node-fetch'       => 'nodedotjs',
+		'undici'           => 'nodedotjs',
+		'axios'            => 'axios',
+		'Deno'             => 'deno',
+		'Bun'              => 'bun',
+		'PostmanRuntime'   => 'postman',
+		'Java'             => 'openjdk',
+		'libwww-perl'      => 'perl',
+	];
+
+	/**
 	 * Phone-shaped devices.
 	 */
 	private const string MOBILE_PATTERN = '/iPhone|iPod|Android.*Mobile|Windows Phone|BlackBerry|Opera Mini|IEMobile/i';
@@ -252,6 +292,30 @@ final readonly class UserAgent {
 			self::is_mobile( $agent ) => 'mobile',
 			default                   => 'desktop',
 		};
+	}
+
+	/**
+	 * A browser's, a system's or a tool's logo, by the name this class
+	 * gives it: `Chrome`, `macOS`, `curl`.
+	 *
+	 * @param string $name The name.
+	 *
+	 * @return string The logo's name in logos_dir(), such as `googlechrome`;
+	 *                '' for none.
+	 * @since 2.2.0
+	 */
+	public static function logo( string $name ): string {
+		return self::LOGOS[ rtrim( trim( $name ), '/' ) ] ?? '';
+	}
+
+	/**
+	 * The directory the logos are in, one `{logo}.svg` each.
+	 *
+	 * @return string
+	 * @since 2.2.0
+	 */
+	public static function logos_dir(): string {
+		return dirname( __DIR__ ) . '/assets/agents';
 	}
 
 	/**
