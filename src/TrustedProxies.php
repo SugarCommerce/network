@@ -114,6 +114,19 @@ final class TrustedProxies {
 	];
 
 	/**
+	 * The ways a site can be reached, as for_source() reads them.
+	 *
+	 * - `direct`: nothing in front; the connection, and no header.
+	 * - `cloudflare`: Cloudflare, and nothing of your own behind it.
+	 * - `cloudflare_local`: Cloudflare, then a proxy of your own on this
+	 *   host or a private network.
+	 * - `local`: a proxy of your own on this host or a private network.
+	 * - `balancer`: a proxy whose address is public, changing or unknown
+	 *   -- a managed load balancer -- believed from any address.
+	 */
+	public const array SOURCES = [ 'direct', 'cloudflare', 'cloudflare_local', 'local', 'balancer' ];
+
+	/**
 	 * The addresses and ranges that are your own proxies.
 	 *
 	 * @var array<int, string>
@@ -191,6 +204,70 @@ final class TrustedProxies {
 	 */
 	public static function local(): self {
 		return new self( self::LOCAL, [ self::FORWARDED_FOR ] );
+	}
+
+	/**
+	 * The list for a way the site is reached, as a settings screen offers it.
+	 *
+	 * One of {@see self::SOURCES}; anything else trusts nothing, which is
+	 * the safe answer to a setting nobody recognises.
+	 *
+	 *     TrustedProxies::for_source( 'cloudflare' );                       // cloudflare()
+	 *     TrustedProxies::for_source( 'cloudflare_local' );                 // and a proxy behind it
+	 *     TrustedProxies::for_source( 'balancer', 'X-Real-IP' );            // a load balancer's header
+	 *     TrustedProxies::for_source( 'cloudflare', 'CF-Connecting-IP' );   // that header alone
+	 *
+	 * - **direct**: none(). Nothing else given changes it.
+	 * - **cloudflare**: cloudflare() -- `CF-Connecting-IP`, then
+	 *   `X-Forwarded-For`, from Cloudflare's addresses.
+	 * - **cloudflare_local**: cloudflare() and local() together. As with
+	 *   and_also(), `X-Forwarded-For` alone, from the right, unless a
+	 *   header is named: the proxy of your own may hand
+	 *   `CF-Connecting-IP` on from anybody.
+	 * - **local**: local().
+	 * - **balancer**: local() and Cloudflare's addresses, the headers
+	 *   read whatever address connected (from_any_address() -- a promise
+	 *   that the site cannot be reached round the balancer). Private
+	 *   addresses, Cloudflare's and `$proxies` are what is stepped over
+	 *   reading the header from the right.
+	 *
+	 * @param string     $source     Which way, from {@see self::SOURCES}.
+	 * @param string     $header     The one header to believe, as typed --
+	 *                               cleaned by header_name() -- or '' for
+	 *                               the source's own. A name with nothing
+	 *                               of a header in it is ''.
+	 * @param array|null $cloudflare Cloudflare's ranges, fresher than the
+	 *                               bundled {@see self::CLOUDFLARE}; null
+	 *                               for those.
+	 * @param array      $proxies    Proxies of your own with public
+	 *                               addresses, trusted as well (and_also()).
+	 *
+	 * @return self
+	 */
+	public static function for_source( string $source, string $header = '', ?array $cloudflare = null, array $proxies = [] ): self {
+		$cloudflare ??= self::CLOUDFLARE;
+
+		$trust = match ( $source ) {
+			'cloudflare'       => self::cloudflare( $cloudflare ),
+			'cloudflare_local' => self::cloudflare( $cloudflare )->and_also( self::LOCAL ),
+			'local'            => self::local(),
+			'balancer'         => self::local()->and_also( $cloudflare )->from_any_address(),
+			default            => null,
+		};
+
+		// Directly, or a setting nobody knows: nothing is believed, from
+		// anybody, whatever else was given.
+		if ( null === $trust ) {
+			return self::none();
+		}
+
+		if ( [] !== self::clean_ranges( $proxies ) ) {
+			$trust = $trust->and_also( $proxies );
+		}
+
+		$header = self::header_name( $header );
+
+		return '' === $header ? $trust : $trust->using_headers( [ $header ] );
 	}
 
 	/**

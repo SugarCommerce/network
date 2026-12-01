@@ -47,6 +47,11 @@ namespace SugarCommerce\Network;
  * range. Keep those as {@see Range} patterns and test them with
  * {@see Range::contains_any()}.
  *
+ * @deprecated Use sugarcommerce/access-rules, which has ranges, providers,
+ *             endings, countries, usernames, browser signatures and
+ *             always-allow over a store of your own; a hashed address is
+ *             its `ip` type's `fingerprint` setting.
+ *
  * @since 1.0.0
  */
 final class Blocklist {

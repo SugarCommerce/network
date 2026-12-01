@@ -74,6 +74,21 @@ ClientIp::resolve( null, TrustedProxies::local() );           // nginx or Caddy 
 ClientIp::resolve( null, TrustedProxies::none()->and_also( [ '198.51.100.7' ] ) );
 ```
 
+A settings screen that asks how the site is reached hands the answer to
+`TrustedProxies::for_source()`: `direct`, `cloudflare`, `cloudflare_local`
+(Cloudflare, then a proxy of your own on a private network), `local`, or
+`balancer` (a load balancer at a public or changing address, its header
+believed from any connection -- only where the site cannot be reached round
+it). Anything else trusts nothing. A header typed into the screen is cleaned
+and becomes the only one believed; Cloudflare's ranges and proxies of your own
+with public addresses can be passed in as well:
+
+```php
+$trust = TrustedProxies::for_source( $setting );                                    // as the site is reached
+$trust = TrustedProxies::for_source( 'balancer', $typed_header, null, [ '198.51.100.7' ] );
+$ip    = ClientIp::resolve( null, $trust );
+```
+
 `IP::get()` is the older call: it trusts Cloudflare and a local proxy at
 once, and returns null for a private address unless `IP::get( true )`. It reads
 `CF-Connecting-IP` only from Cloudflare's own addresses, then
@@ -285,6 +300,14 @@ Email::mask( $email, keep: 2, show_length: true, keep_invalid: true );   // "geâ
 
 ## Blocklists
 
+**Deprecated: use sugarcommerce/access-rules.** It does what `Blocklist`
+does and what it left out -- ranges, providers with their subdomains,
+endings, countries, usernames, browser signatures, always-allow, and the
+guards on a rule that would shut everybody out -- over a store of your own.
+A hashed address is its `ip` type's `fingerprint` setting, and `@domain`
+alone is its `email_pattern` type. `Blocklist` stays, unchanged, until a
+major version, and nothing in the SugarCommerce plugins uses it.
+
 The rules without the storage, so the form that adds an entry and the check
 that enforces it cannot drift apart:
 
@@ -457,6 +480,7 @@ nothing that does work: a `Visit`, a `Country/Result` and the base
 
 * A forwarding header is believed only from a proxy you named, read from the right, so a visitor cannot pick their own IP.
 * `CF-Connecting-IP` is believed only from Cloudflare's own addresses; a proxy of your own passes on whatever the visitor sent.
+* `TrustedProxies::for_source()` trusts nothing for a setting it does not know, and nothing at all for `direct`, whatever header or proxies come with it.
 * `IP::is_public()` refuses private, loopback, link-local, carrier NAT, documentation, multicast and reserved blocks in both families, and an IPv6 address carrying an IPv4 one (mapped, SIIT, NAT64, 6to4) by the address it carries -- the check webhook and API URLs are held to.
 * A country header counts only from the CDN's addresses when you name them, and only shaped as a country.
 * A referrer that is not http(s), not UTF-8 or over 2,048 characters is no referrer; one kept is percent-encoded so it cannot break out of a link.

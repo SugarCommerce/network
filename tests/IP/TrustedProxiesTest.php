@@ -9,6 +9,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Network\Tests\IP;
 
+use SugarCommerce\Network\ClientIp;
 use SugarCommerce\Network\TrustedProxies;
 use PHPUnit\Framework\TestCase;
 
@@ -170,5 +171,89 @@ final class TrustedProxiesTest extends TestCase {
 		// Which addresses are proxies is unchanged: only whether the connection is asked.
 		$this->assertFalse( $any->trusts( '203.0.113.9' ) );
 		$this->assertTrue( $any->and_also( [ '198.51.100.7' ] )->using_headers( [ 'X-Real-IP' ] )->any_address );
+	}
+
+	/**
+	 * Each way a site is reached is the list the named constructors give.
+	 */
+	public function test_for_source_is_the_named_lists(): void {
+		$this->assertEquals( TrustedProxies::none(), TrustedProxies::for_source( 'direct' ) );
+		$this->assertEquals( TrustedProxies::cloudflare(), TrustedProxies::for_source( 'cloudflare' ) );
+		$this->assertEquals( TrustedProxies::cloudflare()->and_also( TrustedProxies::LOCAL ), TrustedProxies::for_source( 'cloudflare_local' ) );
+		$this->assertEquals( TrustedProxies::local(), TrustedProxies::for_source( 'local' ) );
+		$this->assertEquals(
+			TrustedProxies::local()->and_also( TrustedProxies::CLOUDFLARE )->from_any_address(),
+			TrustedProxies::for_source( 'balancer' )
+		);
+
+		// Behind Cloudflare and a proxy of your own, the forwarding header
+		// alone: the proxy may hand Cloudflare's header on from anybody.
+		$this->assertSame( [ 'X-Forwarded-For' ], TrustedProxies::for_source( 'cloudflare_local' )->headers );
+		$this->assertTrue( TrustedProxies::for_source( 'cloudflare_local' )->trusts( '10.0.0.5' ) );
+		$this->assertTrue( TrustedProxies::for_source( 'balancer' )->any_address );
+		$this->assertSame( TrustedProxies::SOURCES, [ 'direct', 'cloudflare', 'cloudflare_local', 'local', 'balancer' ] );
+	}
+
+	/**
+	 * A setting nobody recognises, and `direct` whatever else is given,
+	 * trust nothing.
+	 */
+	public function test_an_unknown_or_direct_source_trusts_nothing(): void {
+		foreach ( [ '', 'auto', 'Cloudflare', 'proxy', 'any' ] as $source ) {
+			$this->assertEquals( TrustedProxies::none(), TrustedProxies::for_source( $source, 'X-Real-IP', [ '192.0.2.0/24' ], [ '198.51.100.7' ] ), $source );
+		}
+
+		$this->assertEquals( TrustedProxies::none(), TrustedProxies::for_source( 'direct', 'X-Real-IP', null, [ '198.51.100.7' ] ) );
+	}
+
+	/**
+	 * A header named is the only one believed, cleaned as typed; one with
+	 * nothing of a name in it leaves the source's own.
+	 */
+	public function test_for_source_reads_the_header_named(): void {
+		$this->assertSame( [ 'CF-Connecting-IP' ], TrustedProxies::for_source( 'cloudflare', 'CF-Connecting-IP' )->headers );
+		$this->assertSame( [ 'X-REAL-IP' ], TrustedProxies::for_source( 'balancer', ' HTTP_X_REAL_IP ' )->headers );
+		$this->assertSame( [ 'X-Forwarded-For' ], TrustedProxies::for_source( 'balancer', '<>:' )->headers );
+		$this->assertSame( [ 'CF-Connecting-IP', 'X-Forwarded-For' ], TrustedProxies::for_source( 'cloudflare', '' )->headers );
+	}
+
+	/**
+	 * Cloudflare's ranges can be fresher than the bundled list, and proxies
+	 * of your own are added to whatever the source trusts.
+	 */
+	public function test_for_source_takes_cloudflares_list_and_your_proxies(): void {
+		$fresh = TrustedProxies::for_source( 'cloudflare', '', [ '192.0.2.0/24' ] );
+
+		$this->assertTrue( $fresh->trusts( '192.0.2.200' ) );
+		$this->assertFalse( $fresh->trusts( '173.245.48.9' ) );
+
+		$balancer = TrustedProxies::for_source( 'balancer', 'X-Real-IP', [ '192.0.2.0/24' ], [ '198.51.100.7', '' ] );
+
+		$this->assertSame( array_merge( TrustedProxies::LOCAL, [ '192.0.2.0/24', '198.51.100.7' ] ), $balancer->ranges );
+		$this->assertSame( [ 'X-Real-IP' ], $balancer->headers );
+		$this->assertTrue( $balancer->any_address );
+	}
+
+	/**
+	 * Read by ClientIp, the sources believe what they say and no more.
+	 */
+	public function test_for_source_resolves_the_visitor(): void {
+		$from = static fn ( string $remote, array $headers = [] ): array => [ 'REMOTE_ADDR' => $remote ] + $headers;
+
+		// Cloudflare's header, from Cloudflare; the same sent straight to the origin is not believed.
+		$this->assertSame( '203.0.113.9', ClientIp::resolve( $from( '173.245.48.9', [ 'HTTP_CF_CONNECTING_IP' => '203.0.113.9' ] ), TrustedProxies::for_source( 'cloudflare' ) ) );
+		$this->assertSame( '198.51.100.20', ClientIp::resolve( $from( '198.51.100.20', [ 'HTTP_CF_CONNECTING_IP' => '203.0.113.9' ] ), TrustedProxies::for_source( 'cloudflare' ) ) );
+
+		// Directly, no header is anybody's to write.
+		$this->assertSame( '10.0.0.5', ClientIp::resolve( $from( '10.0.0.5', [ 'HTTP_X_FORWARDED_FOR' => '203.0.113.9' ] ), TrustedProxies::for_source( 'direct' ) ) );
+
+		// A load balancer at a public address, its header read from the right past your own.
+		$this->assertSame(
+			'203.0.113.9',
+			ClientIp::resolve(
+				$from( '198.51.100.99', [ 'HTTP_X_REAL_IP' => '203.0.113.9, 198.51.100.7' ] ),
+				TrustedProxies::for_source( 'balancer', 'X-Real-IP', null, [ '198.51.100.7' ] )
+			)
+		);
 	}
 }
