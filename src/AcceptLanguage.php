@@ -189,6 +189,7 @@ final class AcceptLanguage {
 
 		// It arrives from the client. A well-formed one holds only letters,
 		// digits and `,;=.-*`, all of which survive this.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- Only without WordPress: with it, sanitize_text_field() is used instead.
 		$header = function_exists( 'sanitize_text_field' ) ? sanitize_text_field( $header ) : trim( strip_tags( $header ) );
 
 		return '' !== $header ? $header : null;

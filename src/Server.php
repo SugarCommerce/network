@@ -103,6 +103,7 @@ final class Server {
 	public static function software( ?array $server = null ): string {
 		$software = self::value( self::get( $server ), 'SERVER_SOFTWARE' );
 
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.strip_tags_strip_tags -- Only without WordPress: with it, sanitize_text_field() is used instead.
 		return function_exists( 'sanitize_text_field' ) ? sanitize_text_field( $software ) : trim( strip_tags( $software ) );
 	}
 

@@ -81,7 +81,7 @@ final class TrustedProxies {
 	/**
 	 * The addresses Cloudflare connects from.
 	 *
-	 * As published at https://www.cloudflare.com/ips/ (read 2026-11-16).
+	 * As published at https://www.cloudflare.com/ips/ (checked 2026-12-01).
 	 * They change rarely, and a range missing from here fails the right
 	 * way round -- the header from that range is not believed, so the
 	 * address seen is Cloudflare's -- but that is still wrong: pass a
