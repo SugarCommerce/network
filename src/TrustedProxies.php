@@ -14,6 +14,8 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Network;
 
+use SugarCommerce\Network\Traits\TrustedProxies\Detects;
+
 /**
  * TrustedProxies Class
  *
@@ -45,11 +47,17 @@ namespace SugarCommerce\Network;
  * it, Cloudflare or not. using_headers() names headers yourself, last,
  * when you know what your proxies overwrite.
  *
+ * Which of these a site needs is a question its owner often cannot
+ * answer. detect() reads one request -- best the owner's own, on the
+ * screen that asks -- and says which way in it points to, and why.
+ *
  * Immutable: every method that changes something returns a copy.
  *
  * @since 1.3.0
  */
 final class TrustedProxies {
+
+	use Detects;
 
 	/**
 	 * The header every proxy appends to.

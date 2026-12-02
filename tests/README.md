@@ -7,7 +7,8 @@ from core where the answer depends on core's exact behaviour (`is_email()`,
 
 One folder per part of the library:
 
-- **IP** -- `IP::get()` and every spoofing case, `ClientIp`, `TrustedProxies`,
+- **IP** -- `IP::get()` and every spoofing case, `ClientIp`, `TrustedProxies`
+  (and `DetectTest`, the way in one request points to),
   `Range` (the one matcher: `PatternTest` checks the old `IP::` names read
   with it), canonical spellings, patterns, and `PublicTest` (`is_public()`,
   `anonymized_cidr()`, `hash()`).

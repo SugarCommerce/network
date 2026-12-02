@@ -97,6 +97,40 @@ site-wide with `define( 'SUGARCOMMERCE_TRUSTED_PROXIES', '203.0.113.5,198.51.100
 or the `sugarcommerce_trusted_proxies` filter, and `IP::trust()` hands that
 list to anything else that should believe what it believes.
 
+### Which way in: asking the request
+
+An owner asked "how is this site reached?" often does not know.
+`TrustedProxies::detect()` reads one request -- best their own, on the screen
+that asks -- and says what it shows and which source fits:
+
+```php
+$seen = TrustedProxies::detect( Server::get(), null, [ 'X-Visitor-ASN' ] );
+
+$seen->remote;        // "162.158.1.5", the address that connected
+$seen->connection;    // "cloudflare", "loopback", "private" or "public"
+$seen->headers;       // [ 'CF-Connecting-IP' => '81.2.69.160', 'CF-IPCountry' => 'GB', ... ]
+$seen->source;        // "cloudflare", or '' when nothing fits for sure
+$seen->reason;        // Detection::CLOUDFLARE -- a code, for words of your own
+$seen->explain();     // "The connection came from Cloudflare (162.158.1.5)."
+$seen->visitor;       // "81.2.69.160", the address the suggestion reads
+```
+
+The suggestion goes no further than the connecting address allows, because a
+header is anybody's to send:
+
+| The request | Suggests |
+|---|---|
+| From Cloudflare's addresses | `cloudflare` |
+| From a private or loopback address, its `X-Forwarded-For` -- read from the right, past private addresses -- reached by Cloudflare | `cloudflare_local` |
+| From a private address naming a visitor in `X-Forwarded-For` (or `X-Real-IP` / `True-Client-IP` alone: `$seen->header` names it) | `local` |
+| From a public address that is not Cloudflare's, with no forwarding header and none of Cloudflare's | `direct` |
+| A public address sending forwarding headers, Cloudflare's headers from anywhere but Cloudflare, a private address naming nobody, nothing readable | nothing, and `reason` says why |
+
+`balancer` is never suggested: one request cannot show that the site is
+unreachable round a public load balancer. Values are one line, 256 characters
+at most; escape them to show them. The headers in `$also` are reported and
+decide nothing.
+
 ## Addresses and ranges
 
 ```php
@@ -488,8 +522,8 @@ address's parts and the lists it is checked against), `Referrer/` (the source
 tables, first-touch attribution and icons), `Remote/` (the base for a
 third-party API client, and the guard for an address somebody typed in) and `UserAgent/` (the agent tables). A class with more
 than one job keeps one trait per job in `src/Traits/<Class>/`: `IP`,
-`Referrer`, `UserAgent` and `AcceptLanguage`. `Models/` holds the data shapes and
-nothing that does work: a `Visit`, a `Country/Result` and the base
+`Referrer`, `UserAgent`, `AcceptLanguage` and `TrustedProxies` (`detect()`). `Models/` holds the data shapes and
+nothing that does work: a `Visit`, a `Country/Result`, a `Detection` and the base
 `Remote/Response` a client's answers extend.
 
 ## Security
@@ -497,6 +531,7 @@ nothing that does work: a `Visit`, a `Country/Result` and the base
 * A forwarding header is believed only from a proxy you named, read from the right, so a visitor cannot pick their own IP.
 * `CF-Connecting-IP` is believed only from Cloudflare's own addresses; a proxy of your own passes on whatever the visitor sent.
 * `TrustedProxies::for_source()` trusts nothing for a setting it does not know, and nothing at all for `direct`, whatever header or proxies come with it.
+* `TrustedProxies::detect()` never suggests a way in on a header's word alone: a public address that is not Cloudflare's and sends forwarding or Cloudflare headers gets no suggestion, and only the right-hand end of `X-Forwarded-For` -- what the site's own proxy wrote -- can show Cloudflare.
 * `IP::is_public()` refuses private, loopback, link-local, carrier NAT, documentation, multicast and reserved blocks in both families, and an IPv6 address carrying an IPv4 one (mapped, SIIT, NAT64, 6to4) by the address it carries -- the check webhook and API URLs are held to.
 * A country header counts only from the CDN's addresses when you name them, and only shaped as a country.
 * A referrer that is not http(s), not UTF-8 or over 2,048 characters is no referrer; one kept is percent-encoded so it cannot break out of a link.
