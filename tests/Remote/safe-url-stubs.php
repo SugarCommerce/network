@@ -66,7 +66,20 @@ namespace {
 
 		$args['pin'] = $GLOBALS['su_pin'];
 
-		return rs_respond( $method, $url, $args );
+		$answer = rs_respond( $method, $url, $args );
+
+		// Streamed, as core streams: the body goes to the file, cut off at
+		// the limit, and the answer carries none.
+		if ( ! empty( $args['stream'] ) && is_array( $answer ) && isset( $args['filename'] ) ) {
+			$body = (string) ( $answer['body'] ?? '' );
+			$cap  = (int) ( $args['limit_response_size'] ?? 0 );
+
+			file_put_contents( (string) $args['filename'], $cap > 0 ? substr( $body, 0, $cap ) : $body );
+
+			$answer['body'] = '';
+		}
+
+		return $answer;
 	}
 
 	/**

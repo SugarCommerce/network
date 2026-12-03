@@ -514,6 +514,29 @@ each let a private address through; none of them reaches a metadata or
 link-local address. A request goes out through core's `wp_safe_remote_*()`,
 or the plain call when private addresses are allowed (core's would refuse them).
 
+### Fetching a file from a link
+
+`Remote\Download` is core's download_url() held to the same guard: every
+request and redirect through `SafeUrl`, the body streamed to a temporary file
+and cut off one byte past the limit, an error page or an empty answer
+refused. It hands back the file and what it said about itself; whether the
+name or the type is acceptable is the caller's call.
+
+```php
+use SugarCommerce\Network\Remote\Download;
+use SugarCommerce\Network\Remote\SafeUrl;
+
+$fetched = ( new Download( max_bytes: 50 * MB_IN_BYTES ) )->fetch( $url );
+$fetched = ( new Download( new SafeUrl( own_host: true ), max_bytes: 5 * MB_IN_BYTES ) )->fetch( $url ); // this site's own files too
+
+if ( is_wp_error( $fetched ) ) {
+	return $fetched; // download_refused, download_failed, download_status, download_too_large, download_empty -- in words for whoever gave the link; the guard's reason in the data, for a log
+}
+
+[ 'path' => $temp, 'name' => $name, 'type' => $type, 'size' => $bytes ] = $fetched; // the file is yours to move or delete
+Download::name( $url, $content_disposition );   // the name alone: RFC 6266's UTF-8 form first, never a path
+```
+
 ## Layout
 
 Each service a consumer calls is at the top of `src/`. Folders hold what belongs
