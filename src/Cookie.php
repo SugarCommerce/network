@@ -33,6 +33,11 @@ namespace SugarCommerce\Network;
  * that navigation -- the one journey that matters most. On the site's
  * cookie path and domain, and Secure on HTTPS.
  *
+ * The one exception is a marker a page's script reads, asked for with
+ * `$script`: a flag that holds no secret -- "this browser has a cart" --
+ * so a page served from a cache can tell whether there is anything to ask
+ * the server for. It is still Lax, Secure on HTTPS, on the same path.
+ *
  * @since 2.2.0
  */
 final class Cookie {
@@ -45,10 +50,12 @@ final class Cookie {
 	 * @param string $name     The cookie's name.
 	 * @param string $value    What it holds; empty to clear it.
 	 * @param int    $lifetime How long it lasts, in seconds from now.
+	 * @param bool   $script   Whether a page's script may read it: only for
+	 *                         a marker that holds no secret. Default false.
 	 *
 	 * @return void
 	 */
-	public static function set( string $name, string $value, int $lifetime ): void {
+	public static function set( string $name, string $value, int $lifetime, bool $script = false ): void {
 		if ( '' === $value ) {
 			unset( $_COOKIE[ $name ] );
 		} else {
@@ -59,7 +66,7 @@ final class Cookie {
 			return;
 		}
 
-		setcookie( $name, $value, self::attributes( $value, $lifetime ) );
+		setcookie( $name, $value, self::attributes( $value, $lifetime, $script ) );
 	}
 
 	/**
@@ -69,17 +76,18 @@ final class Cookie {
 	 *
 	 * @param string $value    What it holds; empty to clear it.
 	 * @param int    $lifetime How long it lasts, in seconds from now.
+	 * @param bool   $script   Whether a page's script may read it. Default false.
 	 *
 	 * @return array{expires: int, path: string, domain: string, secure: bool, httponly: bool, samesite: string}
 	 */
-	public static function attributes( string $value, int $lifetime ): array {
+	public static function attributes( string $value, int $lifetime, bool $script = false ): array {
 		return [
 			// An hour in the past clears it, whatever the visitor's clock.
 			'expires'  => '' === $value ? time() - 3600 : time() + $lifetime,
 			'path'     => defined( 'COOKIEPATH' ) && COOKIEPATH ? (string) COOKIEPATH : '/',
 			'domain'   => defined( 'COOKIE_DOMAIN' ) && COOKIE_DOMAIN ? (string) COOKIE_DOMAIN : '',
 			'secure'   => is_ssl(),
-			'httponly' => true,
+			'httponly' => ! $script,
 			'samesite' => 'Lax',
 		];
 	}

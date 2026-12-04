@@ -81,6 +81,21 @@ class CookieTest extends TestCase {
 	}
 
 	/**
+	 * A marker asked for as one is readable by script, and nothing else
+	 * about it changes.
+	 *
+	 * @return void
+	 */
+	public function test_a_marker_is_readable_by_script(): void {
+		$marker = Cookie::attributes( '1', 3600, true );
+		$secret = Cookie::attributes( '1', 3600 );
+
+		$this->assertFalse( $marker['httponly'] );
+		$this->assertSame( 'Lax', $marker['samesite'] );
+		$this->assertSame( array_diff_key( $secret, [ 'httponly' => 1, 'expires' => 1 ] ), array_diff_key( $marker, [ 'httponly' => 1, 'expires' => 1 ] ) );
+	}
+
+	/**
 	 * It lasts as long as it was given from now, and an empty one has
 	 * already expired.
 	 *

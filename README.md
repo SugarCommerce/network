@@ -307,11 +307,15 @@ click ID by its name and never its value. Everything read back goes through
 use SugarCommerce\Network\Cookie;
 
 Cookie::set( 'myshop_cart', $token, 30 * DAY_IN_SECONDS );   // '' clears it
+Cookie::set( 'myshop_has_cart', '1', 30 * DAY_IN_SECONDS, true ); // a marker script may read
 ```
 
-Never readable by script, `SameSite=Lax` (a visitor coming back from a
-payment provider's domain keeps it; Strict would drop it on that one
-journey), on `COOKIEPATH` and `COOKIE_DOMAIN`, Secure on HTTPS -- and put in
+Never readable by script -- but a marker asked for with the fourth
+argument, a flag with no secret in it that a page served from a cache reads
+to know whether there is anything to ask the server for -- `SameSite=Lax`
+(a visitor coming back from a payment provider's domain keeps it; Strict
+would drop it on that one journey), on `COOKIEPATH` and `COOKIE_DOMAIN`,
+Secure on HTTPS -- and put in
 `$_COOKIE` at once, slashed as WordPress hands cookies over, so what was
 just made can be found again in the same request. After the body has begun
 only `$_COOKIE` changes, without a warning. `Cookie::attributes()` is what
@@ -559,7 +563,7 @@ nothing that does work: a `Visit`, a `Country/Result`, a `Detection` and the bas
 * A country header counts only from the CDN's addresses when you name them, and only shaped as a country.
 * A referrer that is not http(s), not UTF-8 or over 2,048 characters is no referrer; one kept is percent-encoded so it cannot break out of a link.
 * UTM tags are cut to letters, digits and a little punctuation, 60 characters, and a click ID's value is never kept.
-* A first-touch cookie is size-capped, checked as JSON before it is decoded, cleaned field by field on every read, and never readable by script; every cookie `Cookie::set()` sends is HttpOnly and SameSite=Lax.
+* A first-touch cookie is size-capped, checked as JSON before it is decoded, cleaned field by field on every read, and never readable by script; every cookie `Cookie::set()` sends is HttpOnly and SameSite=Lax, but a marker asked for with `$script` (no secret in it), which a cached page's script reads.
 * A user agent is capped at 512 characters and `Accept-Language` at 1,000 bytes and 50 entries before any pattern runs.
 * `Remote\SafeUrl` refuses an address that resolves anywhere private (every A and AAAA answer), pins the connection to the checked address, re-checks every redirect, and never reaches a metadata service or link-local address whatever is allowed.
 * A domain longer than DNS allows is no domain, so taking an address's domain apart costs nothing however long it is.
