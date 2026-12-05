@@ -472,6 +472,11 @@ $acme->clear_cache( '8.8.8.8' );   // one answer
 $acme->clear_cache();              // every answer this service kept
 ```
 
+A question asked while somebody waits -- a checkout -- caps every request
+with `'timeout' => 3` (`set_timeout()`): a ceiling, so a request that asks
+for less keeps its own, and 0, the default, leaves each request its own
+(15 seconds unless it says).
+
 A client that writes as well as reads -- a payment gateway's -- skips the
 cache (`'cache' => false`) and reads each answer with `reply()`: the JSON of
 a 2xx (`[]` for a 204), or a `{ID}_failed` error whose message is what the

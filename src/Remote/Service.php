@@ -99,6 +99,13 @@ abstract class Service {
 	private int $failure_ttl = 60;
 
 	/**
+	 * The longest a request may take, in seconds; 0 for each request's own.
+	 *
+	 * @var int
+	 */
+	private int $timeout = 0;
+
+	/**
 	 * Build the client.
 	 *
 	 * @since 1.0.0
@@ -110,6 +117,8 @@ abstract class Service {
 	 *     @type bool $cache       Cache answers. Default true.
 	 *     @type int  $cache_ttl   Seconds an answer is kept. Default per service.
 	 *     @type int  $failure_ttl Seconds a failure is remembered. Default 60.
+	 *     @type int  $timeout     The longest a request may take, in seconds.
+	 *                             Default 0: each request's own (15).
 	 * }
 	 */
 	public function __construct( #[\SensitiveParameter] protected string $api_key = '', array $args = [] ) {
@@ -125,6 +134,10 @@ abstract class Service {
 
 		if ( isset( $args['failure_ttl'] ) ) {
 			$this->set_failure_ttl( (int) $args['failure_ttl'] );
+		}
+
+		if ( isset( $args['timeout'] ) ) {
+			$this->set_timeout( (int) $args['timeout'] );
 		}
 	}
 
@@ -258,6 +271,37 @@ abstract class Service {
 	 */
 	public function get_failure_ttl(): int {
 		return $this->failure_ttl;
+	}
+
+	/**
+	 * The longest any request may take.
+	 *
+	 * A ceiling, not a default: a request that asks for less keeps its own,
+	 * and one that asks for more -- a batch -- is held to this. For a
+	 * question asked while somebody waits, such as a checkout, where a slow
+	 * answer is worse than none.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param int $seconds Seconds; 0 for each request's own.
+	 *
+	 * @return static
+	 */
+	public function set_timeout( int $seconds ): static {
+		$this->timeout = max( 0, $seconds );
+
+		return $this;
+	}
+
+	/**
+	 * The longest a request may take, in seconds; 0 for each request's own.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @return int
+	 */
+	public function get_timeout(): int {
+		return $this->timeout;
 	}
 
 	/**
@@ -456,6 +500,10 @@ abstract class Service {
 			],
 			$args
 		);
+
+		if ( $this->timeout > 0 ) {
+			$args['timeout'] = min( max( 1, (int) $args['timeout'] ), $this->timeout );
+		}
 
 		$response = 'POST' === $method ? wp_remote_post( $url, $args ) : wp_remote_get( $url, $args );
 

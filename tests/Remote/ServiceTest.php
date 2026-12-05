@@ -411,6 +411,26 @@ final class ServiceTest extends TestCase {
 	}
 
 	/**
+	 * A timeout is a ceiling on every request, never a floor, and left
+	 * unset each request keeps its own.
+	 */
+	public function test_a_timeout_caps_every_request(): void {
+		$acme = new Acme( 'key', [ 'timeout' => 3 ] );
+
+		$this->assertSame( 3, $acme->get_timeout() );
+		$this->assertSame( 0, ( new Acme() )->get_timeout() );
+		$this->assertSame( 0, ( new Acme() )->set_timeout( -4 )->get_timeout() );
+
+		$this->queue( [ 'score' => 1 ] );
+		$acme->check( '8.8.8.8' );
+		$this->assertSame( 3, $GLOBALS['rs_requests'][0]['args']['timeout'], 'Held to the ceiling.' );
+
+		$this->queue( [ 'score' => 1 ] );
+		$acme->set_timeout( 30 )->set_cache_enabled( false )->check( '8.8.4.4' );
+		$this->assertSame( 15, $GLOBALS['rs_requests'][1]['args']['timeout'], 'A request asking for less keeps its own.' );
+	}
+
+	/**
 	 * A response hands back what the service said, by its own names.
 	 */
 	public function test_a_response_reads_the_answer(): void {
