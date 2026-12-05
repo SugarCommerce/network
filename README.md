@@ -472,6 +472,20 @@ $acme->clear_cache( '8.8.8.8' );   // one answer
 $acme->clear_cache();              // every answer this service kept
 ```
 
+A client that writes as well as reads -- a payment gateway's -- skips the
+cache (`'cache' => false`) and reads each answer with `reply()`: the JSON of
+a 2xx (`[]` for a 204), or a `{ID}_failed` error whose message is what the
+API said ("Acme said: The amount is too high.") and whose data holds the
+`status` and whatever `explain()` picks out of the error body. `explain()`
+reads `message`, `detail` or `error_description` unless the service says
+otherwise; `Service::detail( $error, 'field' )` reads one thing back.
+
+```php
+protected function explain( array $data ): array {
+    return [ (string) ( $data['detail'] ?? '' ), [ 'field' => (string) ( $data['field'] ?? '' ) ] ];
+}
+```
+
 Answers are keyed by the question and the API key, so two accounts never
 share one. Clearing everything starts a new generation of keys, so it works
 with a persistent object cache too, where the transients are not in the

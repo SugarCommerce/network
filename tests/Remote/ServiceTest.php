@@ -302,10 +302,103 @@ final class ServiceTest extends TestCase {
 	}
 
 	/**
+	 * reply(): a 2xx is its JSON, an empty one nothing; anything else the
+	 * API's own words with the status, or the status alone.
+	 */
+	public function test_reply_reads_a_keyed_apis_answer(): void {
+		$this->queue( [ 'id' => 'x1' ] );
+		$this->queue( '', 204 );
+		$this->queue( [ 'detail' => 'The amount is too high.' ], 422 );
+		$this->queue( 'not json', 502 );
+
+		$keyed = new class() extends Service {
+
+			protected const ID   = 'keyed';
+			protected const NAME = 'Keyed';
+
+			/**
+			 * Ask.
+			 *
+			 * @param string $method The method.
+			 *
+			 * @return array|WP_Error
+			 */
+			public function ask( string $method = 'GET' ): array|WP_Error {
+				return $this->reply( $this->request( $method, 'https://keyed.test/thing' ) );
+			}
+		};
+
+		$this->assertSame( [ 'id' => 'x1' ], $keyed->ask() );
+		$this->assertSame( [], $keyed->ask( 'DELETE' ) );
+
+		$said = $keyed->ask();
+		$this->assertSame( 'keyed_failed', $said->get_error_code() );
+		$this->assertSame( 'Keyed said: The amount is too high.', $said->get_error_message() );
+		$this->assertSame( [ 'status' => 422 ], $said->get_error_data() );
+		$this->assertSame( '422', $keyed::detail( $said, 'status' ) );
+		$this->assertSame( '', $keyed::detail( $said, 'field' ) );
+
+		$bare = $keyed->ask();
+		$this->assertSame( 'Keyed answered with an error (HTTP 502).', $bare->get_error_message() );
+	}
+
+	/**
+	 * A transport failure is request()'s error; a service reads its own
+	 * error bodies.
+	 */
+	public function test_reply_keeps_what_a_service_explains(): void {
+		$this->queue_failure();
+		$this->queue( [
+			'title' => 'Unprocessable',
+			'field' => 'amount.value',
+		], 422 );
+
+		$explained = new class() extends Service {
+
+			protected const ID   = 'explained';
+			protected const NAME = 'Explained';
+
+			/**
+			 * Ask.
+			 *
+			 * @return array|WP_Error
+			 */
+			public function ask(): array|WP_Error {
+				return $this->reply( $this->request( 'POST', 'https://explained.test/thing' ) );
+			}
+
+			/**
+			 * Its errors: a title, and the field.
+			 *
+			 * @param array $data The error body.
+			 *
+			 * @return array{0: string, 1: array<string, mixed>}
+			 */
+			protected function explain( array $data ): array {
+				return [ (string) ( $data['title'] ?? '' ), [ 'field' => (string) ( $data['field'] ?? '' ) ] ];
+			}
+		};
+
+		$this->assertSame( 'explained_http_error', $explained->ask()->get_error_code() );
+
+		$error = $explained->ask();
+		$this->assertSame( 'Explained said: Unprocessable', $error->get_error_message() );
+		$this->assertSame( [
+			'status' => 422,
+			'field' => 'amount.value',
+		], $error->get_error_data() );
+		$this->assertSame( 'amount.value', $explained::detail( $error, 'field' ) );
+		$this->assertSame( '', $explained::detail( new WP_Error( 'x', 'y', 'not an array' ), 'field' ) );
+	}
+
+	/**
 	 * The settings, held to what makes sense.
 	 */
 	public function test_settings(): void {
-		$acme = new Acme( 'key', [ 'cache_ttl' => -5, 'failure_ttl' => -1 ] );
+		$acme = new Acme( 'key', [
+			'cache_ttl' => -5,
+			'failure_ttl' => -1,
+		] );
 
 		$this->assertSame( 0, $acme->get_cache_ttl() );
 		$this->assertSame( 0, $acme->get_failure_ttl() );
@@ -321,7 +414,10 @@ final class ServiceTest extends TestCase {
 	 * A response hands back what the service said, by its own names.
 	 */
 	public function test_a_response_reads_the_answer(): void {
-		$answer = new AcmeAnswer( [ 'score' => 9, 'isp' => 'Example' ] );
+		$answer = new AcmeAnswer( [
+			'score' => 9,
+			'isp' => 'Example',
+		] );
 
 		$this->assertSame( 9, $answer->score() );
 		$this->assertSame( 'Example', $answer->isp );
@@ -329,6 +425,9 @@ final class ServiceTest extends TestCase {
 		$this->assertFalse( isset( $answer->asn ) );
 		$this->assertNull( $answer->asn );
 		$this->assertSame( 'none', $answer->get( 'asn', 'none' ) );
-		$this->assertSame( [ 'score' => 9, 'isp' => 'Example' ], $answer->to_array() );
+		$this->assertSame( [
+			'score' => 9,
+			'isp' => 'Example',
+		], $answer->to_array() );
 	}
 }

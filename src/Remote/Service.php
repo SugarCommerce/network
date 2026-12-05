@@ -519,6 +519,84 @@ abstract class Service {
 	}
 
 	/**
+	 * The reading of a keyed API's answer, where what went wrong is the
+	 * API's own words: the JSON of a 2xx (an empty array for none, a 204),
+	 * or a `{ID}_failed` error saying what it said.
+	 *
+	 * The message is "{NAME} said: …" with what explain() finds in the
+	 * error body, or "{NAME} answered with an error (HTTP 422)." when it
+	 * finds nothing; the data is the `status` and whatever else explain()
+	 * picked out (an issue code, the field it objected to), for the caller
+	 * to decide on. A request that never completed is request()'s error,
+	 * as it is.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array|WP_Error $response What request() returned.
+	 *
+	 * @return array|WP_Error The decoded body.
+	 */
+	protected function reply( array|WP_Error $response ): array|WP_Error {
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$status = (int) $response['status'];
+		$data   = is_array( $response['data'] ) ? $response['data'] : [];
+
+		if ( $status >= 200 && $status < 300 ) {
+			return $data;
+		}
+
+		[ $said, $details ] = $this->explain( $data );
+
+		return $this->error(
+			'failed',
+			'' !== $said
+				/* translators: 1: the service's name, 2: what it said went wrong. */
+				? sprintf( __( '%1$s said: %2$s', 'sugarcommerce' ), static::NAME, $said )
+				/* translators: 1: the service's name, 2: an HTTP status code. */
+				: sprintf( __( '%1$s answered with an error (HTTP %2$d).', 'sugarcommerce' ), static::NAME, $status ),
+			[ 'status' => $status ] + $details
+		);
+	}
+
+	/**
+	 * What an error body says went wrong, for reply().
+	 *
+	 * By default its `message`, `detail` or `error_description`, whichever
+	 * it has, and nothing else. A service whose errors are shaped otherwise
+	 * says how to read them.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param array $data The decoded error body; empty when it was not JSON.
+	 *
+	 * @return array{0: string, 1: array<string, mixed>} The words for
+	 *         people, and anything to keep in the error's data.
+	 */
+	protected function explain( array $data ): array {
+		return [ (string) ( $data['message'] ?? $data['detail'] ?? $data['error_description'] ?? '' ), [] ];
+	}
+
+	/**
+	 * One thing an error from this service carries in its data: the
+	 * `status`, the field it objected to, its own code for the problem.
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param WP_Error $error The error.
+	 * @param string   $key   Which.
+	 *
+	 * @return string '' when it carries none.
+	 */
+	public static function detail( WP_Error $error, string $key ): string {
+		$data = $error->get_error_data();
+
+		return is_array( $data ) && is_scalar( $data[ $key ] ?? null ) ? (string) $data[ $key ] : '';
+	}
+
+	/**
 	 * An error, its code starting with the service's id.
 	 *
 	 * @param string $code    The code, without the prefix.
