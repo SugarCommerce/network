@@ -599,6 +599,7 @@ nothing that does work: a `Visit`, a `Country/Result`, a `Detection` and the bas
 * PHP 8.3 or later
 * WordPress 7.1 or later
 * `sugarcommerce/plugin`, for the source icons' URL
+* `sugarcommerce/support`, for the site's host (`own_host`)
 
 ## License
 

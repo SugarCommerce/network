@@ -12,12 +12,20 @@
   ],
   "require": {
     "php": ">=8.3",
-    "sugarcommerce/plugin": "dev-main"
+    "sugarcommerce/plugin": "dev-main",
+    "sugarcommerce/support": "dev-main"
   },
   "repositories": [
     {
       "type": "path",
       "url": "../plugin",
+      "options": {
+        "symlink": false
+      }
+    },
+    {
+      "type": "path",
+      "url": "../support",
       "options": {
         "symlink": false
       }

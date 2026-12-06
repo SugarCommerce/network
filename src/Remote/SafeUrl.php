@@ -14,6 +14,7 @@ namespace SugarCommerce\Network\Remote;
 
 use SugarCommerce\Network\IP;
 use SugarCommerce\Network\Range;
+use SugarCommerce\Support\Site;
 use WP_Error;
 
 /**
@@ -465,13 +466,16 @@ final class SafeUrl {
 	/**
 	 * Whether a host is the site's own, when that is allowed.
 	 *
+	 * Exactly the home address's host, as core's wp_http_validate_url()
+	 * trusts it: not Site::is_own_url()'s `www.` either way, since what is
+	 * let through here skips the check on where the name resolves.
+	 *
 	 * @param string $host The host, without brackets.
 	 *
 	 * @return bool
 	 */
 	private function is_own_host( string $host ): bool {
-		return $this->own_host
-			&& strtolower( $host ) === strtolower( trim( (string) wp_parse_url( home_url(), PHP_URL_HOST ), '[]' ) );
+		return $this->own_host && strtolower( $host ) === trim( Site::host(), '[]' );
 	}
 
 	/**
