@@ -247,6 +247,10 @@ Request::is_ai_user_agent();   // ChatGPT-User: a person asked to see this page
 Request::is_link_preview();    // WhatsApp drawing a card: not a visit, not a download
 Request::in_app_browser();     // "TikTok", "Instagram"
 
+Request::method();             // "POST": upper-case, GET when there is none
+Request::is_post();            // whether a form was posted
+Request::nonce();              // the posted _wpnonce, cleaned, for wp_verify_nonce()
+
 UserAgent::parse( $agent );    // everything at once, from a string you pass
 UserAgent::clean( $agent );    // trimmed, capped at 512, null for nothing -- ready to store
 ClientHints::windows_version(); // "Windows 11", which no user agent can say

@@ -1,6 +1,6 @@
 <?php
 /**
- * The current request's agent, read the WordPress way.
+ * The current request's agent and method, read the WordPress way.
  *
  * @package   SugarCommerce\Network
  * @copyright Copyright (c) 2026, ArrayPress Limited
@@ -172,5 +172,54 @@ final class Request {
 	 */
 	public static function describe(): string {
 		return UserAgent::describe( self::agent() );
+	}
+
+	/**
+	 * The request's method, upper-case.
+	 *
+	 * Read here once so nobody compares `post` with `POST`: one of the old
+	 * copies lower-cased it with sanitize_key() and another upper-cased it.
+	 * Anything that is not letters -- an array where the method should be,
+	 * a forged header -- is GET, as is no method at all (a command line, a
+	 * cron run).
+	 *
+	 * @since 2.0.0
+	 *
+	 * @return string `GET`, `POST`, `PUT`…
+	 */
+	public static function method(): string {
+		$method = strtoupper( Server::value( Server::get(), 'REQUEST_METHOD' ) );
+
+		return 1 === preg_match( '/^[A-Z]{1,16}$/', $method ) ? $method : 'GET';
+	}
+
+	/**
+	 * Whether this request is a form posted.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @return bool
+	 */
+	public static function is_post(): bool {
+		return 'POST' === self::method();
+	}
+
+	/**
+	 * The nonce a form posted, to hand to wp_verify_nonce().
+	 *
+	 * Unslashed and cleaned; a list sent under the field's name is no nonce.
+	 * Nothing is verified here.
+	 *
+	 * @since 2.0.0
+	 *
+	 * @param string $field The field: `_wpnonce` unless the form named another.
+	 *
+	 * @return string Empty when none was posted.
+	 */
+	public static function nonce( string $field = '_wpnonce' ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The nonce, read for the caller to verify; unslashed and cleaned below once it is known to be a string.
+		$value = $_POST[ $field ] ?? '';
+
+		return is_string( $value ) ? sanitize_text_field( wp_unslash( $value ) ) : '';
 	}
 }
