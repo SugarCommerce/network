@@ -19,8 +19,6 @@ use SugarCommerce\Network\Cookie;
 use SugarCommerce\Network\Referrer;
 
 /**
- * Class FirstTouch
- *
  * The site or campaign that sent a visitor, remembered until they convert.
  *
  * Somebody arrives from a search or a link in a newsletter, looks around,
@@ -53,6 +51,8 @@ use SugarCommerce\Network\Referrer;
  *
  * Configure one instance per plugin; several plugins can each keep their own
  * cookie on the same site.
+ *
+ * @since 1.0.0
  */
 class FirstTouch {
 

@@ -36,6 +36,7 @@ trait Patterns {
 	 * @param string $range The IP range to validate.
 	 *
 	 * @return bool True if valid CIDR format.
+	 * @since 1.0.0
 	 */
 	public static function is_valid_range( string $range ): bool {
 		return str_contains( $range, '/' ) && Range::is_valid( $range );
@@ -51,6 +52,7 @@ trait Patterns {
 	 * @param string $range The IP range in CIDR format.
 	 *
 	 * @return bool True if IP is in range.
+	 * @since 1.0.0
 	 */
 	public static function is_in_range( string $ip, string $range ): bool {
 		return self::is_valid_range( $range ) && Range::contains( $range, $ip );
@@ -64,6 +66,7 @@ trait Patterns {
 	 *                        reads. Anything that is not a string is passed over.
 	 *
 	 * @return bool Whether the IP address matches any in the list.
+	 * @since 1.0.0
 	 */
 	public static function is_match( string $ip, array $ip_list ): bool {
 		return Range::contains_any( $ip_list, $ip );
@@ -76,6 +79,7 @@ trait Patterns {
 	 * @param string $pattern Wildcard pattern: `192.168.1.*`, `2001:db8:*`.
 	 *
 	 * @return bool True if IP matches the pattern.
+	 * @since 1.0.0
 	 */
 	public static function matches_wildcard( string $ip, string $pattern ): bool {
 		return str_contains( $pattern, '*' ) && Range::contains( $pattern, $ip );
@@ -96,6 +100,7 @@ trait Patterns {
 	 * @param string $pattern The pattern to validate.
 	 *
 	 * @return bool True if valid pattern.
+	 * @since 1.0.0
 	 */
 	public static function is_valid_pattern( string $pattern ): bool {
 		return Range::is_valid( $pattern );
@@ -125,6 +130,7 @@ trait Patterns {
 	 * @param array $patterns List of patterns.
 	 *
 	 * @return array Valid patterns only.
+	 * @since 1.0.0
 	 */
 	public static function filter_valid_patterns( array $patterns ): array {
 		return array_values( array_filter( $patterns, [ self::class, 'is_valid_pattern' ] ) );
@@ -141,6 +147,7 @@ trait Patterns {
 	 * @param bool         $as_string Return as newline-separated string instead of array.
 	 *
 	 * @return array|string Sanitized valid patterns.
+	 * @since 1.0.0
 	 */
 	public static function sanitize_pattern_list( $input, bool $as_string = false ) {
 		// Convert string to array.

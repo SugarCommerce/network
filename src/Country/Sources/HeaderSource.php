@@ -60,6 +60,7 @@ abstract class HeaderSource implements Source {
 	 * `$_SERVER` key that carries the country code.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	abstract protected function get_header(): string;
 
@@ -69,6 +70,7 @@ abstract class HeaderSource implements Source {
 	 * (the country header's presence is itself the signal).
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	protected function get_required_signatures(): array {
 		return [];
@@ -80,6 +82,7 @@ abstract class HeaderSource implements Source {
 	 * over.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	protected function get_sentinels(): array {
 		return [];

@@ -28,6 +28,8 @@ use SugarCommerce\Network\Traits\IP\Visitor;
  * One trait per other job, in src/Traits/IP/: the visitor's address
  * behind trusted proxies (Visitor), matching an address against a typed
  * list (Patterns), and anonymising or hashing one (Privacy).
+ *
+ * @since 1.0.0
  */
 class IP {
 
@@ -104,6 +106,7 @@ class IP {
 	 * @param string $ip The IP address to validate.
 	 *
 	 * @return bool True if the IP address is valid.
+	 * @since 1.0.0
 	 */
 	public static function is_valid( string $ip ): bool {
 		return filter_var( $ip, FILTER_VALIDATE_IP ) !== false;
@@ -115,6 +118,7 @@ class IP {
 	 * @param string $ip The IP address to validate.
 	 *
 	 * @return bool True if valid IPv4.
+	 * @since 1.0.0
 	 */
 	public static function is_valid_ipv4( string $ip ): bool {
 		return filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) !== false;
@@ -126,6 +130,7 @@ class IP {
 	 * @param string $ip The IP address to validate.
 	 *
 	 * @return bool True if valid IPv6.
+	 * @since 1.0.0
 	 */
 	public static function is_valid_ipv6( string $ip ): bool {
 		return filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) !== false;
@@ -137,6 +142,7 @@ class IP {
 	 * @param string $ip The IP address to check.
 	 *
 	 * @return bool True if the IP is private/reserved.
+	 * @since 1.0.0
 	 */
 	public static function is_private( string $ip ): bool {
 		return filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) === false;

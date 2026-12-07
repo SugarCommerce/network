@@ -17,9 +17,9 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network\Email\Data;
 
 /**
- * Class Government
- *
  * Government domain pattern constants.
+ *
+ * @since 1.0.0
  */
 final class Government {
 

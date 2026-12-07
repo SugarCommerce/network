@@ -145,6 +145,7 @@ trait Hosts {
 	 * @param string $domain The host.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected static function without_www( string $domain ): string {
 		return (string) preg_replace( '/^www\./i', '', strtolower( $domain ) );
@@ -154,6 +155,7 @@ trait Hosts {
 	 * Get current domain.
 	 *
 	 * @return string Current domain.
+	 * @since 1.0.0
 	 */
 	protected static function get_current_domain(): string {
 		$site_url = (string) get_option( 'siteurl' );

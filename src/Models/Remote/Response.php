@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network\Models\Remote;
 
 /**
- * Class Response
- *
  * A service's answer, decoded, with named methods over it in each
  * subclass. Whatever the methods do not cover is still there through
  * get() and to_array().

@@ -16,8 +16,6 @@ use SugarCommerce\Network\IP;
 use WP_Error;
 
 /**
- * Class Service
- *
  * The base for a client of a keyed third-party API -- an IP reputation
  * service, a geocoder: its key, the cache in front of it, the memory of what
  * just failed, and reading what the HTTP API hands back. sugarcommerce/ip-lookup
@@ -391,6 +389,7 @@ abstract class Service {
 	 * @param int|null $ttl        Seconds to keep it, if not the cache lifetime.
 	 *
 	 * @return mixed|WP_Error
+	 * @since 1.0.0
 	 */
 	protected function remember( string $identifier, callable $fetch, ?int $ttl = null ): mixed {
 		$key = $this->cache_key( $identifier );
@@ -442,6 +441,7 @@ abstract class Service {
 	 * @param string $identifier What is asked.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function cache_key( string $identifier ): string {
 		$generation = $this->generation();
@@ -456,6 +456,7 @@ abstract class Service {
 	 *
 	 * @return int 0 until the first clear_cache(), so keys made before then
 	 *             still match.
+	 * @since 1.0.0
 	 */
 	private function generation(): int {
 		return max( 0, (int) get_option( $this->generation_option(), 0 ) );
@@ -465,6 +466,7 @@ abstract class Service {
 	 * The option holding the generation.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function generation_option(): string {
 		return $this->cache_prefix() . 'generation';
@@ -475,6 +477,7 @@ abstract class Service {
 	 * its id.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	protected function cache_prefix(): string {
 		return static::CACHE_GROUP . '_' . static::ID . '_';
@@ -490,6 +493,7 @@ abstract class Service {
 	 * @return array{status: int, body: string, data: mixed}|WP_Error The
 	 *         status, the raw body, and the decoded body (null when it was
 	 *         not JSON). A WP_Error only when the request never completed.
+	 * @since 1.0.0
 	 */
 	protected function request( string $method, string $url, array $args = [] ): array|WP_Error {
 		$args = array_replace_recursive(
@@ -535,6 +539,7 @@ abstract class Service {
 	 * @param array|WP_Error $response What request() returned.
 	 *
 	 * @return array|WP_Error The decoded body.
+	 * @since 1.0.0
 	 */
 	protected function json( array|WP_Error $response ): array|WP_Error {
 		if ( is_wp_error( $response ) ) {
@@ -652,6 +657,7 @@ abstract class Service {
 	 * @param mixed  $data    Anything else.
 	 *
 	 * @return WP_Error
+	 * @since 1.0.0
 	 */
 	protected function error( string $code, string $message, mixed $data = '' ): WP_Error {
 		return new WP_Error( static::ID . '_' . $code, $message, $data );
@@ -664,6 +670,7 @@ abstract class Service {
 	 * @param string $ip The address.
 	 *
 	 * @return WP_Error
+	 * @since 1.0.0
 	 */
 	protected function invalid_ip( string $ip ): WP_Error {
 		return $this->error(

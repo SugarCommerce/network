@@ -25,19 +25,34 @@ use SugarCommerce\Network\Country\Source;
  */
 final class Callback implements Source {
 
-	/** @var callable */
+	/**
+	 * What finds the country: `function( array $server ): ?string`.
+	 *
+	 * @var callable
+	 */
 	private $resolver;
 
-	/** @var string */
+	/**
+	 * The source's identifier, for Result::get_source().
+	 *
+	 * @var string
+	 */
 	private $name;
 
-	/** @var string */
+	/**
+	 * How far its answer is trusted: 'high', 'medium' or 'low'.
+	 *
+	 * @var string
+	 */
 	private $confidence;
 
 	/**
+	 * Wrap a closure as a source, under a name and a confidence.
+	 *
 	 * @param callable $resolver   `function( array $server ): ?string`.
 	 * @param string   $name       Source identifier for Result::get_source().
 	 * @param string   $confidence 'high' / 'medium' / 'low'. Default 'medium'.
+	 * @since 1.0.0
 	 */
 	public function __construct( callable $resolver, string $name = 'custom', string $confidence = 'medium' ) {
 		$this->resolver   = $resolver;

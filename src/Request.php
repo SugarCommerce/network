@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network;
 
 /**
- * Class Request
- *
  * UserAgent and ClientHints both take what they are given, which is what makes
  * them testable. This is the layer that decides what to give them, and it is
  * where WordPress has opinions.

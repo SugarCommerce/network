@@ -17,9 +17,9 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network\Email;
 
 /**
- * Trait Sanitize
- *
  * Provides methods for sanitizing email patterns and lists.
+ *
+ * @since 1.0.0
  */
 trait Sanitize {
 
@@ -33,6 +33,7 @@ trait Sanitize {
 	 * @param bool         $as_string Return as newline-separated string instead of array.
 	 *
 	 * @return array|string Sanitized valid patterns.
+	 * @since 1.0.0
 	 */
 	public static function sanitize_pattern_list( $input, bool $as_string = false ) {
 		// Convert string to array.
@@ -67,6 +68,7 @@ trait Sanitize {
 	 * @param string $pattern Raw pattern input.
 	 *
 	 * @return string|null Sanitized pattern or null if invalid.
+	 * @since 1.0.0
 	 */
 	public static function sanitize_pattern( string $pattern ): ?string {
 		$pattern = trim( $pattern );
@@ -83,6 +85,7 @@ trait Sanitize {
 	 * @param string $email Raw email input.
 	 *
 	 * @return string|null Sanitized email or null if invalid.
+	 * @since 1.0.0
 	 */
 	public static function sanitize_email( string $email ): ?string {
 		$email = strtolower( trim( $email ) );
@@ -132,6 +135,7 @@ trait Sanitize {
 	 *
 	 * @return string The masked address; '' (or $email, with $keep_invalid)
 	 *                when there is no name or no domain to show.
+	 * @since 1.0.0
 	 */
 	public static function mask( string $email, string $mask = '•', int $hidden = 2, int $keep = 1, bool $keep_invalid = false, bool $show_length = false ): string {
 		$trimmed = trim( $email );

@@ -36,6 +36,8 @@ use SugarCommerce\Network\Traits\Referrer\Query;
  * (Analysis), one URL's answers (Lookups), making input safe to keep
  * (Cleaning), hosts and registered domains (Hosts), the landing page's
  * tags (Query), and the lists a condition picks from (Options).
+ *
+ * @since 1.0.0
  */
 class Referrer {
 
@@ -190,6 +192,7 @@ class Referrer {
 	 * Get the current HTTP referrer.
 	 *
 	 * @return string|null The referrer URL or null if not available.
+	 * @since 1.0.0
 	 */
 	public static function get(): ?string {
 		if ( ! isset( $_SERVER['HTTP_REFERER'] ) ) {

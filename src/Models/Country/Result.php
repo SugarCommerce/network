@@ -24,19 +24,35 @@ namespace SugarCommerce\Network\Models\Country;
  */
 final readonly class Result {
 
-	/** @var string */
+	/**
+	 * The two-letter country code, upper-case, or empty on a miss.
+	 *
+	 * @var string
+	 */
 	private string $country;
 
-	/** @var string */
+	/**
+	 * The identifier of the source that answered, or empty on a miss.
+	 *
+	 * @var string
+	 */
 	private string $source;
 
-	/** @var string */
+	/**
+	 * How far the answer is trusted: 'high', 'medium', 'low', or empty on
+	 * a miss.
+	 *
+	 * @var string
+	 */
 	private string $confidence;
 
 	/**
+	 * A result with what a source found; with no arguments, a miss.
+	 *
 	 * @param string $country    Two-letter ISO-3166 alpha-2, or empty on miss.
 	 * @param string $source     Source identifier, or empty on miss.
 	 * @param string $confidence 'high' / 'medium' / 'low' / empty on miss.
+	 * @since 1.0.0
 	 */
 	public function __construct( string $country = '', string $source = '', string $confidence = '' ) {
 		$this->country    = strtoupper( $country );
@@ -47,6 +63,7 @@ final readonly class Result {
 	/**
 	 * Empty / not-found result.
 	 *
+	 * @return self A result with no country, source or confidence.
 	 * @since 1.0.0
 	 */
 	public static function none(): self {
@@ -56,6 +73,7 @@ final readonly class Result {
 	/**
 	 * Two-letter ISO-3166 alpha-2 country code (upper-case), or empty.
 	 *
+	 * @return string The code, such as `GB`; '' on a miss.
 	 * @since 1.0.0
 	 */
 	public function get_country(): string {
@@ -66,6 +84,7 @@ final readonly class Result {
 	 * Source identifier, e.g. 'cloudflare' / 'cloudfront' / 'custom'.
 	 * Empty when no source resolved.
 	 *
+	 * @return string The source's identifier.
 	 * @since 1.0.0
 	 */
 	public function get_source(): string {
@@ -75,6 +94,7 @@ final readonly class Result {
 	/**
 	 * Confidence tier — 'high' / 'medium' / 'low'. Empty on miss.
 	 *
+	 * @return string The tier.
 	 * @since 1.0.0
 	 */
 	public function get_confidence(): string {
@@ -84,6 +104,7 @@ final readonly class Result {
 	/**
 	 * Whether resolution succeeded.
 	 *
+	 * @return bool True when a source found a country.
 	 * @since 1.0.0
 	 */
 	public function has_country(): bool {
@@ -109,6 +130,7 @@ final readonly class Result {
 	 * String form — just the country code, lets the result be
 	 * used directly in concatenation contexts.
 	 *
+	 * @return string The country code, or '' on a miss.
 	 * @since 1.0.0
 	 */
 	public function __toString(): string {

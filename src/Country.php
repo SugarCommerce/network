@@ -22,8 +22,6 @@ use SugarCommerce\Network\Country\Sources\ServerGeoIP;
 use SugarCommerce\Network\Models\Country\Result;
 
 /**
- * Class Country
- *
  * Static facade. Resolves the visitor's country from request-
  * level signals — CDN headers (Cloudflare, CloudFront, Fastly,
  * BunnyCDN), server-level GeoIP modules, generic

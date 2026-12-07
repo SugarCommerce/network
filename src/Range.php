@@ -71,6 +71,7 @@ class Range {
 	 *                     pattern of nothing but stars, a prefix longer
 	 *                     than the address, and a range from one family
 	 *                     to the other.
+	 * @since 1.0.0
 	 */
 	public static function normalize( string $range ): ?string {
 		$range = trim( $range );
@@ -96,6 +97,7 @@ class Range {
 	 * @param string $range What might be one.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_valid( string $range ): bool {
 		return null !== self::normalize( $range );
@@ -109,6 +111,7 @@ class Range {
 	 * @param string $range An address or a range.
 	 *
 	 * @return bool False for one address and for anything that is neither.
+	 * @since 1.0.0
 	 */
 	public static function is_range( string $range ): bool {
 		$range = self::normalize( $range );
@@ -128,6 +131,7 @@ class Range {
 	 *
 	 * @return bool False when either is malformed, and always when the two
 	 *              are different families.
+	 * @since 1.0.0
 	 */
 	public static function contains( string $range, string $ip ): bool {
 		$packed = IP::pack( $ip );
@@ -168,6 +172,7 @@ class Range {
 	 * @param string $ip     The address.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function contains_any( array $ranges, string $ip ): bool {
 		foreach ( $ranges as $range ) {
@@ -193,6 +198,7 @@ class Range {
 	 * @return int|null 1 for a single IPv4 address, up to 4294967296 for
 	 *                  `0.0.0.0/0`. Null for IPv6, and for anything that
 	 *                  is neither an address nor a range.
+	 * @since 1.0.0
 	 */
 	public static function size( string $range ): ?int {
 		$range = self::normalize( $range );
@@ -230,6 +236,7 @@ class Range {
 	 * @param string $range An address or a range.
 	 *
 	 * @return int|null Null when it is neither.
+	 * @since 1.0.0
 	 */
 	public static function prefix( string $range ): ?int {
 		$range = self::normalize( $range );
@@ -272,6 +279,7 @@ class Range {
 	 * @param string $range An address or a range.
 	 *
 	 * @return int 4, 6, or 0 when it is neither.
+	 * @since 1.0.0
 	 */
 	public static function version( string $range ): int {
 		$range = self::normalize( $range );
@@ -293,6 +301,7 @@ class Range {
 	 * @param string $range What was typed.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	private static function normalize_wildcard( string $range ): ?string {
 		$parts = self::wildcard_parts( $range );
@@ -339,6 +348,7 @@ class Range {
 	 *                    255 and stars, or up to eight groups of one to four
 	 *                    hex digits and stars -- and when every part is a
 	 *                    star.
+	 * @since 1.0.0
 	 */
 	private static function wildcard_parts( string $range ): ?array {
 		if ( str_contains( $range, ':' ) ) {
@@ -396,6 +406,7 @@ class Range {
 	 * @param string $range The pattern.
 	 *
 	 * @return array|null
+	 * @since 1.0.0
 	 */
 	private static function wildcard_groups( string $range ): ?array {
 		if ( 1 !== preg_match( '/^(?:[0-9a-f]{1,4}|\*)(?::(?:[0-9a-f]{1,4}|\*)){1,7}$/Di', $range ) ) {
@@ -418,6 +429,7 @@ class Range {
 	 *
 	 * @return array|null Null for more than one gap, a gap with no group
 	 *                    left for it to stand for, or no number written.
+	 * @since 1.0.0
 	 */
 	private static function wildcard_gap( string $range ): ?array {
 		$halves = explode( '::', $range );
@@ -452,6 +464,7 @@ class Range {
 	 * @param string $packed The address, from IP::pack().
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function wildcard_contains( string $range, string $packed ): bool {
 		$parts = self::wildcard_parts( $range );
@@ -484,6 +497,7 @@ class Range {
 	 * @param string $range What was typed.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	private static function normalize_cidr( string $range ): ?string {
 		[ $network, $prefix ] = self::split_cidr( $range );
@@ -507,6 +521,7 @@ class Range {
 	 *                                       an address, a slash, and a
 	 *                                       prefix no longer than the
 	 *                                       address.
+	 * @since 1.0.0
 	 */
 	private static function split_cidr( string $range ): array {
 		[ $address, $prefix ] = explode( '/', $range, 2 );
@@ -526,6 +541,7 @@ class Range {
 	 * @param string $range What was typed.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	private static function normalize_span( string $range ): ?string {
 		[ $low, $high ] = self::split_span( $range );
@@ -546,6 +562,7 @@ class Range {
 	 *
 	 * @return array{0: string|null, 1: string|null} Nulls when it is not two
 	 *                                               addresses of one family.
+	 * @since 1.0.0
 	 */
 	private static function split_span( string $range ): array {
 		$ends = explode( '-', $range );
@@ -574,6 +591,7 @@ class Range {
 	 * @param int    $prefix How many leading bits are the network.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function mask( string $packed, int $prefix ): string {
 		$prefix = max( 0, min( strlen( $packed ) * 8, $prefix ) );

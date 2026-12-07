@@ -16,8 +16,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network\Referrer;
 
 /**
- * Class Sources
- *
  * Webmail, AI assistants, search engines, social networks, Android apps and
  * the hosts that are never a source.
  *

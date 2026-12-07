@@ -98,6 +98,7 @@ final class Blocklist {
 	 * @param \Closure|null $email_key An address to its stored form, '' when
 	 *                                 it is not one. Null normalises it as
 	 *                                 {@see Email::parse()} does.
+	 * @since 1.0.0
 	 */
 	public function __construct( \Closure $ip_key, ?\Closure $email_key = null ) {
 		$this->ip_key    = $ip_key;
@@ -112,6 +113,7 @@ final class Blocklist {
 	 *
 	 * @return string '' when it is not a valid pattern for its type, or the
 	 *                type is unknown.
+	 * @since 1.0.0
 	 */
 	public function pattern( string $type, string $typed ): string {
 		$typed = trim( $typed );
@@ -140,6 +142,7 @@ final class Blocklist {
 	 * @param string|null $email The address they gave, if any.
 	 *
 	 * @return array<string, string>
+	 * @since 1.0.0
 	 */
 	public function keys( ?string $ip, ?string $email = null ): array {
 		$keys = [ self::IP => $this->ip( (string) $ip ) ];
@@ -165,6 +168,7 @@ final class Blocklist {
 	 * @param string $ip As given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function ip( string $ip ): string {
 		$ip = IP::canonical( $ip );
@@ -178,6 +182,7 @@ final class Blocklist {
 	 * @param string $email As given.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function email( string $email ): string {
 		if ( null !== $this->email_key ) {
@@ -193,6 +198,7 @@ final class Blocklist {
 	 * @param string $typed `@` and a domain.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private function domain( string $typed ): string {
 		$host = str_starts_with( $typed, '@' ) ? Host::normalize( substr( $typed, 1 ) ) : '';

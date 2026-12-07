@@ -64,6 +64,7 @@ trait Detects {
 	 *                               Reported only: they decide nothing.
 	 *
 	 * @return Detection
+	 * @since 1.0.0
 	 */
 	public static function detect( array $server, ?array $cloudflare = null, array $also = [] ): Detection {
 		$cloudflare ??= self::CLOUDFLARE;
@@ -153,6 +154,7 @@ trait Detects {
 	 * @param array $also   More header names.
 	 *
 	 * @return array<string, string> By name: one line, 256 characters at most.
+	 * @since 1.0.0
 	 */
 	private static function sent( array $server, array $also ): array {
 		$names = Detection::REPORTED;

@@ -57,6 +57,7 @@ class ClientIp {
 	 *                                    for a site reached directly.
 	 *
 	 * @return string|null An IP address, or null when the request has none.
+	 * @since 1.0.0
 	 */
 	public static function resolve( ?array $server = null, ?TrustedProxies $trust = null ): ?string {
 		$server   = Server::get( $server );
@@ -86,6 +87,7 @@ class ClientIp {
 	 * @param array|null $server `$_SERVER`, or a stand-in for it.
 	 *
 	 * @return string|null `REMOTE_ADDR` when it is an address.
+	 * @since 1.0.0
 	 */
 	public static function direct( ?array $server = null ): ?string {
 		return IP::sanitize( Server::value( Server::get( $server ), 'REMOTE_ADDR' ) );
@@ -130,6 +132,7 @@ class ClientIp {
 	 *
 	 * @return string|null An address, or null when there is none to the
 	 *                     right of the first thing that is not one.
+	 * @since 1.0.0
 	 */
 	public static function from_header( string $value, ?TrustedProxies $trust = null ): ?string {
 		$chain = self::walk( $value, $trust ?? TrustedProxies::none() );
@@ -157,6 +160,7 @@ class ClientIp {
 	 *               `client` is the first address from the right that is
 	 *               not a trusted proxy; `nearest` and `furthest` are the
 	 *               right-most and left-most addresses read on the way.
+	 * @since 1.0.0
 	 */
 	public static function walk( string $value, TrustedProxies $trust, bool $skip_malformed = false ): array {
 		$chain = [

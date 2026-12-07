@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network;
 
 /**
- * Class Cookie
- *
  * A cookie of the site's own, sent the way a shop's or a member area's
  * should be, and readable for the rest of the request that sent it.
  *

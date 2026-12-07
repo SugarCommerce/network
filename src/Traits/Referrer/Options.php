@@ -28,6 +28,7 @@ trait Options {
 	 * @param string|null $context        Optional. The context in which the options are being used.
 	 *
 	 * @return array Array of search engine options.
+	 * @since 1.0.0
 	 */
 	public static function get_search_engine_options( bool $as_value_label = false, ?string $context = null ): array {
 		// Read off the table the classifier uses, so an engine added there is
@@ -52,6 +53,7 @@ trait Options {
 	 * @param string|null $context        Optional. The context in which the options are being used.
 	 *
 	 * @return array Array of social platform options.
+	 * @since 1.0.0
 	 */
 	public static function get_social_platform_options( bool $as_value_label = false, ?string $context = null ): array {
 		$options = self::names_in( Sources::SOCIAL_NETWORKS );
@@ -126,6 +128,7 @@ trait Options {
 	 * @param string|null $context        Optional. The context in which the options are being used.
 	 *
 	 * @return array Array of traffic source options.
+	 * @since 1.0.0
 	 */
 	public static function get_traffic_source_options( bool $as_value_label = false, ?string $context = null ): array {
 		// One for each of CHANNELS, and nothing get_traffic_source() cannot
@@ -160,6 +163,7 @@ trait Options {
 	 * @param string|null $context        Optional. The context in which the options are being used.
 	 *
 	 * @return array Array of UTM parameter options.
+	 * @since 1.0.0
 	 */
 	public static function get_utm_parameter_options( bool $as_value_label = false, ?string $context = null ): array {
 		$options = [
@@ -189,6 +193,7 @@ trait Options {
 	 * @param string|null  $referrer Optional referrer URL.
 	 *
 	 * @return bool True if referrer matches criteria.
+	 * @since 1.0.0
 	 */
 	public static function is_match( $criteria, ?string $referrer = null ): bool {
 		if ( is_string( $criteria ) ) {
@@ -227,6 +232,7 @@ trait Options {
 	 * @param array $options The options array in key => value format.
 	 *
 	 * @return array Options in value/label format.
+	 * @since 1.0.0
 	 */
 	protected static function to_value_label( array $options ): array {
 		$formatted = [];

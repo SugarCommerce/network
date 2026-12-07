@@ -183,6 +183,7 @@ final class AcceptLanguage {
 	 *                           live request.
 	 *
 	 * @return string|null Null when absent or empty.
+	 * @since 1.0.0
 	 */
 	public static function get_header( ?array $server = null ): ?string {
 		$header = Server::header( Server::get( $server ), 'Accept-Language' );
@@ -201,6 +202,7 @@ final class AcceptLanguage {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	public static function get_primary( ?array $server = null ): ?string {
 		$languages = self::parse( null, $server );
@@ -214,6 +216,7 @@ final class AcceptLanguage {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	public static function get_primary_language( ?array $server = null ): ?string {
 		$primary = self::get_primary( $server );
@@ -227,6 +230,7 @@ final class AcceptLanguage {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return string|null Null when there is none.
+	 * @since 1.0.0
 	 */
 	public static function get_primary_region( ?array $server = null ): ?string {
 		$primary = self::get_primary( $server );
@@ -244,6 +248,7 @@ final class AcceptLanguage {
 	 * @param array|null  $server `$_SERVER`, or a stand-in, when $header is null.
 	 *
 	 * @return array<string, float>
+	 * @since 1.0.0
 	 */
 	public static function parse( ?string $header = null, ?array $server = null ): array {
 		$header = $header ?? self::get_header( $server );
@@ -299,6 +304,7 @@ final class AcceptLanguage {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	public static function get_all( ?array $server = null ): array {
 		return array_map( 'strval', array_keys( self::parse( null, $server ) ) );
@@ -310,6 +316,7 @@ final class AcceptLanguage {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return array<int, string> `[ 'en', 'de' ]`.
+	 * @since 1.0.0
 	 */
 	public static function get_languages( ?array $server = null ): array {
 		$languages = [];
@@ -331,6 +338,7 @@ final class AcceptLanguage {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_rtl( ?array $server = null ): bool {
 		$primary = self::get_primary( $server );
@@ -347,6 +355,7 @@ final class AcceptLanguage {
 	 * @param string $header The header.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	private static function entries( string $header ): array {
 		if ( strlen( $header ) > self::MAX_LENGTH ) {
@@ -364,6 +373,7 @@ final class AcceptLanguage {
 	 * @param string $tag A tag from normalize().
 	 *
 	 * @return array{script: string|null, region: string|null}
+	 * @since 1.0.0
 	 */
 	private static function subtags( string $tag ): array {
 		$found = [
@@ -402,6 +412,7 @@ final class AcceptLanguage {
 	 * @param string $tag The candidate.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_tag( string $tag ): bool {
 		return (bool) preg_match( '/^(?:\*|[a-z0-9]{1,8}(?:-[a-z0-9]{1,8})*)$/i', $tag );

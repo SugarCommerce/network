@@ -15,8 +15,6 @@ namespace SugarCommerce\Network\Remote;
 use WP_Error;
 
 /**
- * Class Download
- *
  * A picture or a file to sell, given as a link by somebody -- an assistant
  * building a shop, a command, an import -- and fetched by the server. Core's
  * download_url() is the obvious call and the wrong one: it asks the address
@@ -51,6 +49,8 @@ final class Download {
 	private readonly SafeUrl $guard;
 
 	/**
+	 * A downloader with a size limit, a timeout and a redirect allowance.
+	 *
 	 * @since 1.4.0
 	 *
 	 * @param SafeUrl|null $guard     How the address is checked and asked.
@@ -198,6 +198,7 @@ final class Download {
 	 * @param string $url The address, for the temporary name core gives.
 	 *
 	 * @return string '' when none could be made.
+	 * @since 1.0.0
 	 */
 	private static function temporary( string $url ): string {
 		if ( ! function_exists( 'wp_tempnam' ) && defined( 'ABSPATH' ) && is_file( ABSPATH . 'wp-admin/includes/file.php' ) ) {
@@ -217,6 +218,7 @@ final class Download {
 	 * @param string $path The file.
 	 *
 	 * @return void
+	 * @since 1.0.0
 	 */
 	private static function remove( string $path ): void {
 		if ( is_file( $path ) ) {
@@ -230,6 +232,7 @@ final class Download {
 	 * @param int $bytes Bytes.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function size( int $bytes ): string {
 		return function_exists( 'size_format' ) ? (string) size_format( $bytes ) : $bytes . ' B';
@@ -243,6 +246,7 @@ final class Download {
 	 * @param string $reason  For a log.
 	 *
 	 * @return WP_Error
+	 * @since 1.0.0
 	 */
 	private static function error( string $code, string $message, string $reason = '' ): WP_Error {
 		return new WP_Error( $code, $message, '' !== $reason ? [ 'reason' => $reason ] : [] );

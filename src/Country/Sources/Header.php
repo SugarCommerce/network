@@ -67,6 +67,7 @@ final class Header extends HeaderSource {
 	 * @param string              $name       Source identifier for Result::get_source(). Default 'header'.
 	 * @param string              $confidence 'high' / 'medium' / 'low'. Default 'medium'.
 	 * @param TrustedProxies|null $proxies    The connections the header is believed from. Null for any.
+	 * @since 1.0.0
 	 */
 	public function __construct( string $header, string $name = 'header', string $confidence = 'medium', ?TrustedProxies $proxies = null ) {
 		parent::__construct( $proxies );

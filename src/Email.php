@@ -28,10 +28,10 @@ use JsonSerializable;
 use Stringable;
 
 /**
- * Class Email
- *
  * Immutable value object representing an email address with comprehensive
  * validation, analysis, and transformation capabilities.
+ *
+ * @since 1.0.0
  */
 class Email implements JsonSerializable, Stringable {
 
@@ -52,6 +52,7 @@ class Email implements JsonSerializable, Stringable {
 	 * String representation.
 	 *
 	 * @return string The normalized email.
+	 * @since 1.0.0
 	 */
 	public function __toString(): string {
 		return $this->normalized;
@@ -61,6 +62,7 @@ class Email implements JsonSerializable, Stringable {
 	 * JSON serialization.
 	 *
 	 * @return array Data for JSON encoding.
+	 * @since 1.0.0
 	 */
 	public function jsonSerialize(): array {
 		return $this->to_array();

@@ -19,6 +19,8 @@ namespace SugarCommerce\Network;
  * IPs Class
  *
  * Bulk operations for working with multiple IP addresses.
+ *
+ * @since 1.0.0
  */
 class IPs {
 
@@ -28,6 +30,7 @@ class IPs {
 	 * @param array $ips Array of IP addresses to validate.
 	 *
 	 * @return array Array with IPs as keys and validation results as values.
+	 * @since 1.0.0
 	 */
 	public static function validate( array $ips ): array {
 		$results = [];
@@ -45,6 +48,7 @@ class IPs {
 	 * @param array $ips Array of IP addresses to filter.
 	 *
 	 * @return array Array of valid IP addresses.
+	 * @since 1.0.0
 	 */
 	public static function filter( array $ips ): array {
 		$valid = [];
@@ -64,6 +68,7 @@ class IPs {
 	 * @param array $ips Array of IP addresses to anonymize.
 	 *
 	 * @return array Array of anonymized IP addresses.
+	 * @since 1.0.0
 	 */
 	public static function anonymize( array $ips ): array {
 		$anonymized = [];
@@ -83,6 +88,7 @@ class IPs {
 	 * @param array $ips Array of IP addresses.
 	 *
 	 * @return array Array of unique IP addresses.
+	 * @since 1.0.0
 	 */
 	public static function remove_duplicates( array $ips ): array {
 		$unique = [];
@@ -102,6 +108,7 @@ class IPs {
 	 * @param array $ips Array of IP addresses.
 	 *
 	 * @return array Array of IPv4 addresses.
+	 * @since 1.0.0
 	 */
 	public static function filter_ipv4( array $ips ): array {
 		$filtered = [];
@@ -120,6 +127,7 @@ class IPs {
 	 * @param array $ips Array of IP addresses.
 	 *
 	 * @return array Array of IPv6 addresses.
+	 * @since 1.0.0
 	 */
 	public static function filter_ipv6( array $ips ): array {
 		$filtered = [];
@@ -140,6 +148,7 @@ class IPs {
 	 * @param bool   $keep_matches Whether to include (true) or exclude (false) matches.
 	 *
 	 * @return array Filtered IP addresses.
+	 * @since 1.0.0
 	 */
 	public static function filter_by_range( array $ips, string $range, bool $keep_matches = true ): array {
 		$filtered = [];
@@ -162,6 +171,7 @@ class IPs {
 	 * @param bool  $keep_matches Whether to include (true) or exclude (false) matches.
 	 *
 	 * @return array Filtered IP addresses.
+	 * @since 1.0.0
 	 */
 	public static function filter_by_ranges( array $ips, array $ranges, bool $keep_matches = true ): array {
 		$filtered = [];

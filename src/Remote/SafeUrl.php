@@ -18,8 +18,6 @@ use SugarCommerce\Support\Site;
 use WP_Error;
 
 /**
- * Class SafeUrl
- *
  * A webhook endpoint, a licence store, a storage endpoint: an address a
  * site owner typed into a settings screen -- or a filter set, or a DNS
  * record somebody took over -- and the server sends a request to it. The
@@ -127,6 +125,9 @@ final class SafeUrl {
 	private $resolver;
 
 	/**
+	 * A guard that lets public addresses through, and private ones only
+	 * when told to.
+	 *
 	 * @since 1.3.0
 	 *
 	 * @param bool          $allow_private Let private networks and loopback
@@ -370,6 +371,7 @@ final class SafeUrl {
 	 * @param int                  $redirects Redirects to follow.
 	 *
 	 * @return array|WP_Error
+	 * @since 1.0.0
 	 */
 	private function send( string $method, string $url, array $args, int $redirects ): array|WP_Error {
 		$args['redirection'] = 0;
@@ -410,6 +412,7 @@ final class SafeUrl {
 	 *
 	 * @return array{0: string|null, 1: string} A reason or null, and the IP
 	 *                                          that passed.
+	 * @since 1.0.0
 	 */
 	private function check( string $url ): array {
 		$reason = $this->malformed( $url );
@@ -456,6 +459,7 @@ final class SafeUrl {
 	 * @param string $ip An address, in any spelling.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function is_never( string $ip ): bool {
 		$carried = IP::carried( $ip );
@@ -473,6 +477,7 @@ final class SafeUrl {
 	 * @param string $host The host, without brackets.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private function is_own_host( string $host ): bool {
 		return $this->own_host && strtolower( $host ) === trim( Site::host(), '[]' );
@@ -492,6 +497,7 @@ final class SafeUrl {
 	 * @param string               $ip     The address that passed.
 	 *
 	 * @return array|WP_Error
+	 * @since 1.0.0
 	 */
 	private function pinned( string $method, string $url, array $args, string $ip ): array|WP_Error {
 		$host = trim( (string) wp_parse_url( $url, PHP_URL_HOST ), '[]' );
@@ -532,6 +538,7 @@ final class SafeUrl {
 	 * @param string $base     The address that answered.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	private static function absolute( string $location, string $base ): string {
 		if ( 1 === preg_match( '#^[a-z][a-z0-9+.-]*://#i', $location ) ) {

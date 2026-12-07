@@ -20,9 +20,9 @@ use SugarCommerce\Network\Email\Data\Providers;
 use SugarCommerce\Network\Email\Data\Roles;
 
 /**
- * Trait Utilities
- *
  * Internal utility methods used across the Email class.
+ *
+ * @since 1.0.0
  */
 trait Utilities {
 
@@ -32,6 +32,7 @@ trait Utilities {
 	 * @param string $domain The domain name.
 	 *
 	 * @return string The TLD in lowercase.
+	 * @since 1.0.0
 	 */
 	protected static function extract_tld( string $domain ): string {
 		return strtolower( substr( strrchr( $domain, '.' ), 1 ) );
@@ -45,6 +46,7 @@ trait Utilities {
 	 * @param string $tag The raw tag input.
 	 *
 	 * @return string The sanitized tag.
+	 * @since 1.0.0
 	 */
 	protected static function sanitize_tag( string $tag ): string {
 		return trim( str_replace( [ '+', ' ' ], [ '', '-' ], $tag ) );
@@ -127,6 +129,7 @@ trait Utilities {
 	 *                       want it should choose to pay for it.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	public function to_array( bool $check_mx = false ): array {
 		return [

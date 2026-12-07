@@ -19,9 +19,9 @@ namespace SugarCommerce\Network\Email;
 use InvalidArgumentException;
 
 /**
- * Trait Core
- *
  * Provides core properties, construction, and basic accessors.
+ *
+ * @since 1.0.0
  */
 trait Core {
 
@@ -73,6 +73,7 @@ trait Core {
 	 * @param string $email The email address.
 	 *
 	 * @throws InvalidArgumentException If email is empty.
+	 * @since 1.0.0
 	 */
 	public function __construct( string $email ) {
 		$email = trim( $email );
@@ -102,6 +103,7 @@ trait Core {
 	 * @param string $email The email address.
 	 *
 	 * @return static|null Email instance or null if invalid.
+	 * @since 1.0.0
 	 */
 	public static function parse( string $email ): ?static {
 		try {
@@ -118,6 +120,7 @@ trait Core {
 	 * Get the original email string.
 	 *
 	 * @return string The original email.
+	 * @since 1.0.0
 	 */
 	public function original(): string {
 		return $this->original;
@@ -127,6 +130,7 @@ trait Core {
 	 * Get the normalized email (lowercase, trimmed).
 	 *
 	 * @return string The normalized email.
+	 * @since 1.0.0
 	 */
 	public function normalized(): string {
 		return $this->normalized;
@@ -136,6 +140,7 @@ trait Core {
 	 * Get the local part (before @).
 	 *
 	 * @return string The local part.
+	 * @since 1.0.0
 	 */
 	public function local(): string {
 		return $this->local;
@@ -145,6 +150,7 @@ trait Core {
 	 * Get the domain part (after @).
 	 *
 	 * @return string The domain.
+	 * @since 1.0.0
 	 */
 	public function domain(): string {
 		return $this->domain;
@@ -154,6 +160,7 @@ trait Core {
 	 * Get the TLD.
 	 *
 	 * @return string The TLD.
+	 * @since 1.0.0
 	 */
 	public function tld(): string {
 		return $this->tld;
@@ -163,6 +170,7 @@ trait Core {
 	 * Get the base local part (without subaddress).
 	 *
 	 * @return string The base local part.
+	 * @since 1.0.0
 	 */
 	public function base_local(): string {
 		return explode( '+', $this->local )[0];
@@ -172,6 +180,7 @@ trait Core {
 	 * Get the base email address (without subaddress).
 	 *
 	 * @return string The base email.
+	 * @since 1.0.0
 	 */
 	public function base_address(): string {
 		if ( ! $this->valid ) {
@@ -185,6 +194,7 @@ trait Core {
 	 * Get the subaddress (tag after +).
 	 *
 	 * @return string|null The subaddress or null if none.
+	 * @since 1.0.0
 	 */
 	public function subaddress(): ?string {
 		if ( ! $this->is_subaddressed() ) {
@@ -201,6 +211,7 @@ trait Core {
 	 * Count digits in the local part.
 	 *
 	 * @return int Number of digits.
+	 * @since 1.0.0
 	 */
 	public function digit_count(): int {
 		return (int) preg_match_all( '/\d/', $this->local );
@@ -210,6 +221,7 @@ trait Core {
 	 * Check if the email is valid.
 	 *
 	 * @return bool True if valid.
+	 * @since 1.0.0
 	 */
 	public function valid(): bool {
 		return $this->valid;
@@ -263,6 +275,7 @@ trait Core {
 	 * @param string $email The email to validate.
 	 *
 	 * @return bool True if valid.
+	 * @since 1.0.0
 	 */
 	protected static function validate_email( string $email ): bool {
 		return false !== is_email( $email );

@@ -16,8 +16,6 @@ use SugarCommerce\Network\ClientHints;
 use SugarCommerce\Network\UserAgent;
 
 /**
- * Class Agents
- *
  * Browsers, operating systems, in-app browsers, link previewers, crawlers
  * and tools: the tables {@see UserAgent} reads an
  * agent against. The same tables as the JavaScript package

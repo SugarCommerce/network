@@ -37,6 +37,7 @@ final class Server {
 	 *                           reads the live one, unslashed.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	public static function get( ?array $server = null ): array {
 		if ( null !== $server ) {
@@ -57,6 +58,7 @@ final class Server {
 	 * @param string $key    The key: `REMOTE_ADDR`, `HTTP_CF_RAY`.
 	 *
 	 * @return string Empty when absent.
+	 * @since 1.0.0
 	 */
 	public static function value( array $server, string $key ): string {
 		$value = $server[ $key ] ?? '';
@@ -71,6 +73,7 @@ final class Server {
 	 * @param string $header The header as written in a request: `CF-IPCountry`.
 	 *
 	 * @return string Empty when absent.
+	 * @since 1.0.0
 	 */
 	public static function header( array $server, string $header ): string {
 		return self::value( $server, self::key( $header ) );
@@ -84,6 +87,7 @@ final class Server {
 	 * @param string $header The header as written in a request.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function key( string $header ): string {
 		return 'HTTP_' . strtoupper( str_replace( '-', '_', trim( $header ) ) );
@@ -99,6 +103,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in. Null reads the live one.
 	 *
 	 * @return string Empty when the server does not say.
+	 * @since 1.0.0
 	 */
 	public static function software( ?array $server = null ): string {
 		$software = self::value( self::get( $server ), 'SERVER_SOFTWARE' );
@@ -113,6 +118,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_apache( ?array $server = null ): bool {
 		return false !== stripos( self::software( $server ), 'apache' );
@@ -126,6 +132,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_nginx( ?array $server = null ): bool {
 		$software = self::software( $server );
@@ -139,6 +146,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_litespeed( ?array $server = null ): bool {
 		return false !== stripos( self::software( $server ), 'litespeed' );
@@ -150,6 +158,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_iis( ?array $server = null ): bool {
 		return false !== stripos( self::software( $server ), 'microsoft-iis' );
@@ -165,6 +174,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function address( ?array $server = null ): string {
 		$address = self::value( self::get( $server ), 'SERVER_ADDR' );
@@ -185,6 +195,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return int
+	 * @since 1.0.0
 	 */
 	public static function port( ?array $server = null ): int {
 		$server = self::get( $server );
@@ -209,6 +220,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function supports_htaccess( ?array $server = null ): bool {
 		return self::is_apache( $server ) && self::has_mod_rewrite( $server );
@@ -224,6 +236,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function has_mod_rewrite( ?array $server = null ): bool {
 		if ( ! self::is_apache( $server ) ) {
@@ -256,6 +269,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function supports_url_rewriting( ?array $server = null ): bool {
 		if ( self::is_apache( $server ) ) {
@@ -277,6 +291,7 @@ final class Server {
 	 * Whether PHP can gzip a response.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function supports_gzip(): bool {
 		return function_exists( 'gzencode' ) || function_exists( 'gzcompress' );
@@ -293,6 +308,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function has_xsendfile( ?array $server = null ): bool {
 		if ( self::is_apache( $server ) ) {
@@ -317,6 +333,7 @@ final class Server {
 	 *
 	 * @return array<int, string>|null Null when this is not Apache, or PHP
 	 *                                 cannot see the list (PHP-FPM, CLI).
+	 * @since 1.0.0
 	 */
 	public static function apache_modules( ?array $server = null ): ?array {
 		return self::is_apache( $server ) ? self::modules() : null;
@@ -329,6 +346,7 @@ final class Server {
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool False when the list cannot be read.
+	 * @since 1.0.0
 	 */
 	public static function has_apache_module( string $module, ?array $server = null ): bool {
 		return in_array( $module, self::apache_modules( $server ) ?? [], true );
@@ -338,6 +356,7 @@ final class Server {
 	 * Apache's module list, when PHP runs inside Apache.
 	 *
 	 * @return array<int, string>|null
+	 * @since 1.0.0
 	 */
 	private static function modules(): ?array {
 		if ( ! function_exists( 'apache_get_modules' ) ) {

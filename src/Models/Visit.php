@@ -78,6 +78,7 @@ final class Visit {
 	 *                                {@see IP::anonymized_cidr()} writes it
 	 *                                (`203.0.113.0/24`), or null when there
 	 *                                was no usable address.
+	 * @since 1.0.0
 	 */
 	public function __construct(
 		public readonly string $ip_hash,
@@ -116,6 +117,7 @@ final class Visit {
 	 *                                            it. Null reads the live request.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function capture( \Closure $hash, ?TrustedProxies $proxies = null, string $country_header = '', ?array $server = null ): self {
 		$server = Server::get( $server );
@@ -144,6 +146,7 @@ final class Visit {
 	 * @return \Closure 64 hex characters for each value.
 	 *
 	 * @throws \InvalidArgumentException When the secret is empty.
+	 * @since 1.0.0
 	 */
 	public static function hmac( #[\SensitiveParameter] string $secret ): \Closure {
 		if ( '' === $secret ) {
@@ -159,6 +162,7 @@ final class Visit {
 	 * Column-shaped, so it can be merged into a row.
 	 *
 	 * @return array{country: string|null, device: string|null, network: string|null}
+	 * @since 1.0.0
 	 */
 	public function summary(): array {
 		return [
@@ -172,6 +176,7 @@ final class Visit {
 	 * Everything, hashes first.
 	 *
 	 * @return array{ip_hash: string, agent_hash: string, country: string|null, device: string|null, network: string|null}
+	 * @since 1.0.0
 	 */
 	public function to_array(): array {
 		return [
@@ -188,6 +193,7 @@ final class Visit {
 	 * @param string              $header  The header's name, or ''.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	private static function country( array $server, ?TrustedProxies $proxies, string $header ): ?string {
 		if ( '' === TrustedProxies::header_name( $header ) || null === $proxies ) {

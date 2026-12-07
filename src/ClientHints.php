@@ -13,8 +13,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network;
 
 /**
- * Class ClientHints
- *
  * The replacement for user-agent sniffing, and the only way to answer
  * some questions at all.
  *

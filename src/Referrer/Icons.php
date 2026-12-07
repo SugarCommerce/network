@@ -19,8 +19,6 @@ use SugarCommerce\Network\Referrer;
 use SugarCommerce\Plugin\Assets;
 
 /**
- * Class Icons
- *
  * Referrer::analyse() says a visit came from "Reddit". This says what that
  * looks like in a list: the brand's mark, and the colour a bar for it is
  * drawn in.

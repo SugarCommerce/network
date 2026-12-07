@@ -29,6 +29,7 @@ trait Options {
 	 *                         rather than `[ 'en' => 'English' ]`.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	public static function get_common_languages( bool $as_options = false ): array {
 		$languages = [
@@ -84,6 +85,7 @@ trait Options {
 	 * @param bool $as_options `value`/`label` pairs rather than a map.
 	 *
 	 * @return array
+	 * @since 1.0.0
 	 */
 	public static function get_base_languages( bool $as_options = false ): array {
 		$languages = [
@@ -127,6 +129,7 @@ trait Options {
 	 * @param array<string, string> $items The map.
 	 *
 	 * @return array<int, array{value: string, label: string}>
+	 * @since 1.0.0
 	 */
 	private static function to_options( array $items ): array {
 		$options = [];

@@ -66,6 +66,7 @@ final class Host {
 	 * @param string $host A host or an address, possibly with a port.
 	 *
 	 * @return string The host, otherwise as given (case is not changed).
+	 * @since 1.0.0
 	 */
 	public static function without_port( string $host ): string {
 		$host = trim( $host );
@@ -99,6 +100,7 @@ final class Host {
 	 * @param string $value An address, a URL or a host.
 	 *
 	 * @return string The host, or '' when there is nothing of one.
+	 * @since 1.0.0
 	 */
 	public static function from( string $value ): string {
 		$host = strtolower( trim( $value ) );
@@ -128,6 +130,7 @@ final class Host {
 	 * @param string $value What was typed: a name, a URL, or an address.
 	 *
 	 * @return string e.g. `shop.example.com`, or ''.
+	 * @since 1.0.0
 	 */
 	public static function normalize( string $value ): string {
 		$host = self::from( $value );
@@ -153,6 +156,7 @@ final class Host {
 	 * @param string $name What might be one.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_hostname( string $name ): bool {
 		return '' !== $name
@@ -181,6 +185,7 @@ final class Host {
 	 *
 	 * @return bool False when either is empty, or the host is not a
 	 *              well-formed name or address.
+	 * @since 1.0.0
 	 */
 	public static function is_within( string $host, string $domain ): bool {
 		$host   = rtrim( strtolower( self::without_port( $host ) ), '.' );
@@ -231,6 +236,7 @@ final class Host {
 	 *                     brackets when a port follows.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_loopback( string $host ): bool {
 		$host = strtolower( trim( $host ) );
@@ -276,6 +282,7 @@ final class Host {
 	 *
 	 * @return array<int, string> Longest first, in lower case. Empty when
 	 *                            there are not two labels.
+	 * @since 1.0.0
 	 */
 	public static function parents( string $value ): array {
 		$labels  = self::labels( $value );
@@ -299,6 +306,7 @@ final class Host {
 	 * @param string $value An address, or a domain on its own.
 	 *
 	 * @return array<int, string> In lower case. Empty for a single label.
+	 * @since 1.0.0
 	 */
 	public static function suffixes( string $value ): array {
 		$labels   = self::labels( $value );
@@ -318,6 +326,7 @@ final class Host {
 	 * @param string $value An address, or a domain on its own.
 	 *
 	 * @return array<int, string> In lower case, without the empty ones.
+	 * @since 1.0.0
 	 */
 	private static function labels( string $value ): array {
 		$value = strtolower( trim( $value ) );
@@ -343,6 +352,7 @@ final class Host {
 	 * @param string|null $port Digits after the colon, or null for none.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function valid_port( ?string $port ): bool {
 		return null === $port || ( 1 === preg_match( '/^\d{1,5}$/D', $port ) && (int) $port <= 65535 );
@@ -355,6 +365,7 @@ final class Host {
 	 * @param string $ip Candidate.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	private static function loopback_v6( string $ip ): bool {
 		if ( false === filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6 ) ) {

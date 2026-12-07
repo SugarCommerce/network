@@ -12,8 +12,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network\Country;
 
 /**
- * Interface Source
- *
  * Each implementation knows how to extract a country code from a
  * specific provenance — a CDN header, a server-level GeoIP module,
  * a custom database. Returns a Result on hit, null on miss.
@@ -31,6 +29,7 @@ interface Source {
 	 * machine-readable, not user-facing.
 	 *
 	 * @return string e.g. 'cloudflare', 'cloudfront', 'custom'
+	 * @since 1.0.0
 	 */
 	public function get_name(): string;
 
@@ -49,6 +48,7 @@ interface Source {
 	 *   - low    : generic / unverified headers.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function get_confidence(): string;
 
@@ -59,6 +59,7 @@ interface Source {
 	 *
 	 * @return string|null Two-letter ISO-3166 alpha-2 code on hit,
 	 *                     null when this source can't resolve.
+	 * @since 1.0.0
 	 */
 	public function resolve( array $server ): ?string;
 }

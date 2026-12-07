@@ -32,6 +32,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL to check.
 	 *
 	 * @return bool True if valid URL.
+	 * @since 1.0.0
 	 */
 	public static function is_valid( ?string $referrer = null ): bool {
 		$referrer = $referrer ?? self::get();
@@ -48,6 +49,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return string|null The domain or null if invalid.
+	 * @since 1.0.0
 	 */
 	public static function get_domain( ?string $referrer = null ): ?string {
 		$referrer = self::safe_url( $referrer ?? self::get() );
@@ -61,6 +63,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return string|null The root domain or null if invalid.
+	 * @since 1.0.0
 	 */
 	public static function get_root_domain( ?string $referrer = null ): ?string {
 		$domain = self::get_domain( $referrer );
@@ -79,6 +82,7 @@ trait Lookups {
 	 * @param string|null $current_site Optional current site domain or URL.
 	 *
 	 * @return bool True if external referrer.
+	 * @since 1.0.0
 	 */
 	public static function is_external( ?string $referrer = null, ?string $current_site = null ): bool {
 		$referrer_domain = self::get_domain( $referrer );
@@ -103,6 +107,7 @@ trait Lookups {
 	 * @param string|null $current_site Optional current site domain or URL.
 	 *
 	 * @return bool True if internal referrer.
+	 * @since 1.0.0
 	 */
 	public static function is_internal( ?string $referrer = null, ?string $current_site = null ): bool {
 		if ( ! self::get_domain( $referrer ) ) {
@@ -118,6 +123,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return string|null Search engine name or null if not found.
+	 * @since 1.0.0
 	 */
 	public static function get_search_engine( ?string $referrer = null ): ?string {
 		return self::source_slug( $referrer, 'search' );
@@ -132,6 +138,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return string|null Search terms or null if not found.
+	 * @since 1.0.0
 	 */
 	public static function get_search_terms( ?string $referrer = null ): ?string {
 		$referrer = self::safe_url( $referrer ?? self::get() );
@@ -152,6 +159,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return bool True if from search engine.
+	 * @since 1.0.0
 	 */
 	public static function is_search_engine( ?string $referrer = null ): bool {
 		return self::get_search_engine( $referrer ) !== null;
@@ -163,6 +171,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return string|null Social platform name or null if not found.
+	 * @since 1.0.0
 	 */
 	public static function get_social_platform( ?string $referrer = null ): ?string {
 		return self::source_slug( $referrer, 'social' );
@@ -174,6 +183,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return bool True if from social media.
+	 * @since 1.0.0
 	 */
 	public static function is_social( ?string $referrer = null ): bool {
 		return self::get_social_platform( $referrer ) !== null;
@@ -244,6 +254,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return array UTM parameters array.
+	 * @since 1.0.0
 	 */
 	public static function get_utm_parameters( ?string $referrer = null ): array {
 		$referrer = $referrer ?? self::get();
@@ -265,6 +276,7 @@ trait Lookups {
 	 * @param string|null $referrer  Optional referrer URL.
 	 *
 	 * @return string|null The parameter value or null if not found.
+	 * @since 1.0.0
 	 */
 	public static function get_utm_parameter( string $parameter, ?string $referrer = null ): ?string {
 		$valid_params = [ 'source', 'medium', 'campaign', 'term', 'content' ];
@@ -285,6 +297,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return string|null Campaign source or null if not found.
+	 * @since 1.0.0
 	 */
 	public static function get_campaign_source( ?string $referrer = null ): ?string {
 		$utm_params = self::get_utm_parameters( $referrer );
@@ -306,6 +319,7 @@ trait Lookups {
 	 *
 	 * @return string Traffic source type: 'search', 'social', 'email', 'ai', 'paid', 'campaign', 'referral' or
 	 *                'direct'.
+	 * @since 1.0.0
 	 */
 	public static function get_traffic_source( ?string $referrer = null ): string {
 		$referrer = $referrer ?? self::get();
@@ -330,6 +344,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return string Traffic source identifier.
+	 * @since 1.0.0
 	 */
 	public static function get_source( ?string $referrer = null ): string {
 		$referrer = $referrer ?? self::get();
@@ -362,6 +377,7 @@ trait Lookups {
 	 * @param string|null $referrer Optional referrer URL.
 	 *
 	 * @return array Array of referrer information.
+	 * @since 1.0.0
 	 */
 	public static function get_referrer_info( ?string $referrer = null ): array {
 		$referrer = $referrer ?? self::get();

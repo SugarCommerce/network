@@ -24,9 +24,9 @@ use SugarCommerce\Network\Email\Data\Roles;
 use SugarCommerce\Network\Email\Data\Typos;
 
 /**
- * Trait Detection
- *
  * Provides is_* and has_* detection methods.
+ *
+ * @since 1.0.0
  */
 trait Detection {
 
@@ -34,6 +34,7 @@ trait Detection {
 	 * Check if the email has valid MX records.
 	 *
 	 * @return bool True if MX records exist.
+	 * @since 1.0.0
 	 */
 	public function has_mx(): bool {
 		if ( ! $this->valid || $this->domain === '' ) {
@@ -47,6 +48,7 @@ trait Detection {
 	 * Check if email has subaddressing (plus sign).
 	 *
 	 * @return bool True if subaddressed.
+	 * @since 1.0.0
 	 */
 	public function is_subaddressed(): bool {
 		return $this->valid && str_contains( $this->local, '+' );
@@ -58,6 +60,7 @@ trait Detection {
 	 * Also returns true if the domain is a typo of a common provider.
 	 *
 	 * @return bool True if common provider.
+	 * @since 1.0.0
 	 */
 	public function is_common_provider(): bool {
 		if ( in_array( $this->domain, Providers::COMMON, true ) ) {
@@ -77,6 +80,7 @@ trait Detection {
 	 * Check if the domain appears to be a typo.
 	 *
 	 * @return bool True if the domain matches a known typo.
+	 * @since 1.0.0
 	 */
 	public function has_typo(): bool {
 		return isset( Typos::CORRECTIONS[ $this->domain ] );
@@ -86,6 +90,7 @@ trait Detection {
 	 * Get the suggested correction for a typo domain.
 	 *
 	 * @return string|null The corrected domain or null if no typo detected.
+	 * @since 1.0.0
 	 */
 	public function suggested_domain(): ?string {
 		return Typos::CORRECTIONS[ $this->domain ] ?? null;
@@ -95,6 +100,7 @@ trait Detection {
 	 * Get the full suggested email address with corrected domain.
 	 *
 	 * @return string|null The corrected email or null if no typo detected.
+	 * @since 1.0.0
 	 */
 	public function suggested_email(): ?string {
 		$corrected = $this->suggested_domain();
@@ -112,6 +118,7 @@ trait Detection {
 	 * Also returns true if the domain is a typo of a supporting provider.
 	 *
 	 * @return bool True if subaddressing is supported.
+	 * @since 1.0.0
 	 */
 	public function supports_subaddressing(): bool {
 		if ( in_array( $this->domain, Providers::SUBADDRESS, true ) ) {
@@ -135,6 +142,7 @@ trait Detection {
 	 * @param array $additional_prefixes Optional extra prefixes.
 	 *
 	 * @return bool True if role-based.
+	 * @since 1.0.0
 	 */
 	public function is_role_based( array $additional_prefixes = [] ): bool {
 		$prefixes   = array_merge( Roles::PREFIXES, $additional_prefixes );
@@ -147,6 +155,7 @@ trait Detection {
 	 * Check if from a government domain.
 	 *
 	 * @return bool True if government domain.
+	 * @since 1.0.0
 	 */
 	public function is_government(): bool {
 		if ( ! $this->valid ) {
@@ -170,6 +179,7 @@ trait Detection {
 	 * Check if from an educational domain.
 	 *
 	 * @return bool True if educational domain.
+	 * @since 1.0.0
 	 */
 	public function is_educational(): bool {
 		if ( ! $this->valid ) {
@@ -193,6 +203,7 @@ trait Detection {
 	 * Check if email is from a military domain.
 	 *
 	 * @return bool True if military domain detected.
+	 * @since 1.0.0
 	 */
 	public function is_military(): bool {
 		if ( in_array( $this->tld, Military::TLDS, true ) ) {

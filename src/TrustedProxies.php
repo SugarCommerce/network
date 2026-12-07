@@ -161,6 +161,7 @@ final class TrustedProxies {
 	 * @param array $ranges      Addresses and ranges.
 	 * @param array $headers     Header names.
 	 * @param bool  $any_address Whether every connection is a proxy's.
+	 * @since 1.0.0
 	 */
 	private function __construct( array $ranges, array $headers, bool $any_address = false ) {
 		$this->ranges      = self::clean_ranges( $ranges );
@@ -176,6 +177,7 @@ final class TrustedProxies {
 	 * `none()->and_also( … )` is a working list for a proxy of your own.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function none(): self {
 		return new self( [], [ self::FORWARDED_FOR ] );
@@ -195,6 +197,7 @@ final class TrustedProxies {
 	 *                           bundled list.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function cloudflare( ?array $ranges = null ): self {
 		return new self( $ranges ?? self::CLOUDFLARE, [ self::CF_CONNECTING_IP, self::FORWARDED_FOR ] );
@@ -209,6 +212,7 @@ final class TrustedProxies {
 	 * network really is private.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function local(): self {
 		return new self( self::LOCAL, [ self::FORWARDED_FOR ] );
@@ -251,6 +255,7 @@ final class TrustedProxies {
 	 *                               addresses, trusted as well (and_also()).
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public static function for_source( string $source, string $header = '', ?array $cloudflare = null, array $proxies = [] ): self {
 		$cloudflare ??= self::CLOUDFLARE;
@@ -290,6 +295,7 @@ final class TrustedProxies {
 	 *                      reads.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function and_also( array $ranges ): self {
 		$headers = array_filter(
@@ -316,6 +322,7 @@ final class TrustedProxies {
 	 *                       (`X-Real-IP`), in the order to try them.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function using_headers( array $headers ): self {
 		return new self( $this->ranges, $headers, $this->any_address );
@@ -335,6 +342,7 @@ final class TrustedProxies {
 	 * address is known, list it instead.
 	 *
 	 * @return self
+	 * @since 1.0.0
 	 */
 	public function from_any_address(): self {
 		return new self( $this->ranges, $this->headers, true );
@@ -346,6 +354,7 @@ final class TrustedProxies {
 	 * @param string $ip An address, in any spelling.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function trusts( string $ip ): bool {
 		return [] !== $this->ranges && Range::contains_any( $this->ranges, $ip );
@@ -362,6 +371,7 @@ final class TrustedProxies {
 	 * @param mixed $header What was typed.
 	 *
 	 * @return string Empty when nothing of a name is left.
+	 * @since 1.0.0
 	 */
 	public static function header_name( mixed $header ): string {
 		$header = is_scalar( $header ) ? trim( (string) $header ) : '';
@@ -379,6 +389,7 @@ final class TrustedProxies {
 	 * @param array $ranges What was given.
 	 *
 	 * @return array<int, string>
+	 * @since 1.0.0
 	 */
 	private static function clean_ranges( array $ranges ): array {
 		$clean = [];

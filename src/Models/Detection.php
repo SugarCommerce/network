@@ -139,6 +139,7 @@ final readonly class Detection {
 	 *                                          for none.
 	 * @param string|null           $visitor    The address the suggestion
 	 *                                          reads.
+	 * @since 1.0.0
 	 */
 	public function __construct(
 		public ?string $remote,
@@ -155,6 +156,7 @@ final readonly class Detection {
 	 * Whether there is a way in to suggest.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function has_suggestion(): bool {
 		return '' !== $this->source;
@@ -165,6 +167,7 @@ final readonly class Detection {
 	 * private proxy that Cloudflare reached.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function through_cloudflare(): bool {
 		return 'cloudflare' === $this->connection || self::CLOUDFLARE_THEN_PROXY === $this->reason;
@@ -176,6 +179,7 @@ final readonly class Detection {
 	 * @param string $name As written in a request, in any case.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function sends( string $name ): bool {
 		return '' !== $this->header( $name );
@@ -187,6 +191,7 @@ final readonly class Detection {
 	 * @param string $name As written in a request, in any case.
 	 *
 	 * @return string '' when it was not sent, or not looked for.
+	 * @since 1.0.0
 	 */
 	public function header( string $name ): string {
 		foreach ( $this->headers as $sent => $value ) {
@@ -202,6 +207,7 @@ final readonly class Detection {
 	 * The headers sent that carry an address.
 	 *
 	 * @return array<string, string> By name.
+	 * @since 1.0.0
 	 */
 	public function forwarding(): array {
 		return array_filter(
@@ -217,6 +223,7 @@ final readonly class Detection {
 	 * A screen with words of its own goes by {@see self::$reason}.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public function explain(): string {
 		$remote = (string) $this->remote;

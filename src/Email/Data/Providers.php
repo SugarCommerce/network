@@ -18,9 +18,9 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network\Email\Data;
 
 /**
- * Class Providers
- *
  * Email provider domain constants.
+ *
+ * @since 1.0.0
  */
 final class Providers {
 

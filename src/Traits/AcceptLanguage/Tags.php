@@ -28,6 +28,7 @@ trait Tags {
 	 * @param string $code Any tag: `ar`, `fa-IR`, `pa-Arab`.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function is_rtl_language( string $code ): bool {
 		$code = self::normalize( $code );
@@ -55,6 +56,7 @@ trait Tags {
 	 * @param string $code The tag.
 	 *
 	 * @return string Empty for nothing.
+	 * @since 1.0.0
 	 */
 	public static function normalize( string $code ): string {
 		$code = str_replace( '_', '-', trim( $code ) );
@@ -105,6 +107,7 @@ trait Tags {
 	 * @param string $locale The tag.
 	 *
 	 * @return string
+	 * @since 1.0.0
 	 */
 	public static function extract_language( string $locale ): string {
 		return strtolower( explode( '-', str_replace( '_', '-', $locale ) )[0] );
@@ -116,6 +119,7 @@ trait Tags {
 	 * @param string $locale The tag.
 	 *
 	 * @return string|null Null when there is none; a script is not one.
+	 * @since 1.0.0
 	 */
 	public static function extract_region( string $locale ): ?string {
 		return self::subtags( self::normalize( $locale ) )['region'];
@@ -135,6 +139,7 @@ trait Tags {
 	 * @param string $locale The tag, any case, `-` or `_`.
 	 *
 	 * @return string Empty for something that is not a tag.
+	 * @since 1.0.0
 	 */
 	public static function endonym( string $locale ): string {
 		$tag = self::normalize( $locale );

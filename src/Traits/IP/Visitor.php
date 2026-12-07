@@ -249,6 +249,7 @@ trait Visitor {
 	 * @param mixed $configured The constant's value.
 	 *
 	 * @return array List of IPs and ranges.
+	 * @since 1.0.0
 	 */
 	private static function configured_proxies( $configured ): array {
 		return is_array( $configured )
@@ -260,6 +261,7 @@ trait Visitor {
 	 * Get an anonymized version of the user's IP address.
 	 *
 	 * @return string|null Anonymized IP address or null if no valid IP found.
+	 * @since 1.0.0
 	 */
 	public static function get_anonymous(): ?string {
 		$ip = self::get();

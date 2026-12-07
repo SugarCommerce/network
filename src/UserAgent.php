@@ -16,8 +16,6 @@ use SugarCommerce\Network\Traits\UserAgent\Bots;
 use SugarCommerce\Network\UserAgent\Agents;
 
 /**
- * Class UserAgent
- *
  * Browser, operating system, device type and bot detection from a
  * user-agent string — and everything that is not a person in a browser:
  * crawlers, AI fetchers, link previewers, command-line tools, and the

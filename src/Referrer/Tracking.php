@@ -16,8 +16,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network\Referrer;
 
 /**
- * Class Tracking
- *
  * Strips advertising and analytics parameters from URLs so they can be stored
  * or displayed in canonical form.
  *
@@ -25,6 +23,8 @@ namespace SugarCommerce\Network\Referrer;
  * `type`, `from` — are deliberately excluded: they carry tracking on some sites
  * and application state on others, and a global list cannot tell the two apart.
  * Pass those to $extra per-site when you know the context.
+ *
+ * @since 1.0.0
  */
 class Tracking {
 

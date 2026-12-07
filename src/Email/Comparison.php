@@ -17,9 +17,9 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network\Email;
 
 /**
- * Trait Comparison
- *
  * Provides methods for comparing email instances.
+ *
+ * @since 1.0.0
  */
 trait Comparison {
 
@@ -29,6 +29,7 @@ trait Comparison {
 	 * @param self|string $other Email to compare.
 	 *
 	 * @return bool True if equal.
+	 * @since 1.0.0
 	 */
 	public function equals( $other ): bool {
 		if ( is_string( $other ) ) {
@@ -48,6 +49,7 @@ trait Comparison {
 	 * @param self|string $other Email to compare.
 	 *
 	 * @return bool True if same base address.
+	 * @since 1.0.0
 	 */
 	public function equals_base( $other ): bool {
 		if ( is_string( $other ) ) {
@@ -67,6 +69,7 @@ trait Comparison {
 	 * @param self|string $other Email to compare.
 	 *
 	 * @return bool True if same domain.
+	 * @since 1.0.0
 	 */
 	public function same_domain( $other ): bool {
 		if ( is_string( $other ) ) {

@@ -30,6 +30,7 @@ trait Matching {
 	 * @param array|null $server   `$_SERVER`, or a stand-in.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public static function accepts( string $language, bool $exact = false, ?array $server = null ): bool {
 		$languages = self::parse( null, $server );
@@ -66,6 +67,7 @@ trait Matching {
 	 *
 	 * @return float|null Null when it was not offered: nought is a real
 	 *                    quality with a meaning of its own.
+	 * @since 1.0.0
 	 */
 	public static function get_quality( string $language, ?array $server = null ): ?float {
 		return self::parse( null, $server )[ self::normalize( $language ) ] ?? null;
@@ -84,6 +86,7 @@ trait Matching {
 	 * @param array|null         $server    `$_SERVER`, or a stand-in.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	public static function get_best_match( array $available, ?string $fallback = null, ?array $server = null ): ?string {
 		return self::best( self::parse( null, $server ), $available ) ?? $fallback;
@@ -108,6 +111,7 @@ trait Matching {
 	 * @param array|null              $server      `$_SERVER`, or a stand-in.
 	 *
 	 * @return string|null
+	 * @since 1.0.0
 	 */
 	public static function pick( array $preferences, array $available, ?string $fallback = null, ?array $server = null ): ?string {
 		foreach ( $preferences as $tag ) {
@@ -140,6 +144,7 @@ trait Matching {
 	 * @param array<int, string>   $available The languages there are.
 	 *
 	 * @return string|null The caller's own spelling, or null.
+	 * @since 1.0.0
 	 */
 	private static function best( array $accepted, array $available ): ?string {
 		if ( [] === $accepted || [] === $available ) {

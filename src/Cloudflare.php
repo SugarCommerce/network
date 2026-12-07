@@ -58,6 +58,7 @@ final class Cloudflare {
 	 *
 	 * @param TrustedProxies|null $proxies The connections believed. Null for
 	 *                                     Cloudflare's published ranges.
+	 * @since 1.0.0
 	 */
 	public function __construct( ?TrustedProxies $proxies = null ) {
 		$this->proxies = $proxies;
@@ -70,6 +71,7 @@ final class Cloudflare {
 	 *                           the live request.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_active( ?array $server = null ): bool {
 		$remote = ClientIp::direct( Server::get( $server ) );
@@ -86,6 +88,7 @@ final class Cloudflare {
 	 *                     code, or `XX` (unknown) or `T1` (Tor), which are
 	 *                     answers here. Null when absent, malformed, or not
 	 *                     from Cloudflare.
+	 * @since 1.0.0
 	 */
 	public function country( ?array $server = null ): ?string {
 		$value = $this->header( 'CF-IPCountry', $server );
@@ -106,6 +109,7 @@ final class Cloudflare {
 	 * @param array|null $server `$_SERVER`, or a stand-in for it.
 	 *
 	 * @return bool
+	 * @since 1.0.0
 	 */
 	public function is_tor( ?array $server = null ): bool {
 		return 'T1' === $this->country( $server );
@@ -121,6 +125,7 @@ final class Cloudflare {
 	 *
 	 * @return string|null e.g. `8a1b2c3d4e5f6789-LHR`. Null when absent, not
 	 *                     shaped like one, or not from Cloudflare.
+	 * @since 1.0.0
 	 */
 	public function ray_id( ?array $server = null ): ?string {
 		$value = $this->header( 'CF-Ray', $server );
@@ -141,6 +146,7 @@ final class Cloudflare {
 	 * @return string|null e.g. `https`, or `TLSv1.3` when Cloudflare names
 	 *                     the version. Null when absent, malformed, or not
 	 *                     from Cloudflare.
+	 * @since 1.0.0
 	 */
 	public function tls_version( ?array $server = null ): ?string {
 		$value = $this->header( 'CF-Visitor', $server );
@@ -167,6 +173,7 @@ final class Cloudflare {
 	 * @param array|null $server `$_SERVER`, or a stand-in for it.
 	 *
 	 * @return string|null Null when absent or not believed.
+	 * @since 1.0.0
 	 */
 	private function header( string $header, ?array $server ): ?string {
 		$server = Server::get( $server );
@@ -184,6 +191,7 @@ final class Cloudflare {
 	 * The list in force.
 	 *
 	 * @return TrustedProxies
+	 * @since 1.0.0
 	 */
 	private function proxies(): TrustedProxies {
 		return $this->proxies ?? TrustedProxies::cloudflare();

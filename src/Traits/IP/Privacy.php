@@ -34,6 +34,7 @@ trait Privacy {
 	 * @param string $ip The IP address to anonymize.
 	 *
 	 * @return string|null The anonymized IP address, or null if invalid.
+	 * @since 1.0.0
 	 */
 	public static function anonymize( string $ip ): ?string {
 		if ( ! self::is_valid( $ip ) ) {
@@ -54,6 +55,7 @@ trait Privacy {
 	 * @param string $ip A valid IPv4 or IPv6 address.
 	 *
 	 * @return string|null The anonymized address.
+	 * @since 1.0.0
 	 */
 	private static function anonymize_without_core( string $ip ): ?string {
 		if ( self::is_valid_ipv4( $ip ) ) {

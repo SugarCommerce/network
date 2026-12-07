@@ -17,9 +17,9 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network\Email;
 
 /**
- * Trait Matching
- *
  * Provides methods for matching emails against patterns and lists.
+ *
+ * @since 1.0.0
  */
 trait Matching {
 
@@ -35,6 +35,7 @@ trait Matching {
 	 * @param array $patterns List of patterns to match against.
 	 *
 	 * @return bool True if email matches any pattern.
+	 * @since 1.0.0
 	 */
 	public function matches_any( array $patterns ): bool {
 		if ( ! $this->valid ) {
@@ -56,6 +57,7 @@ trait Matching {
 	 * @param array $patterns List of patterns to match against.
 	 *
 	 * @return bool True if email matches all patterns.
+	 * @since 1.0.0
 	 */
 	public function matches_all( array $patterns ): bool {
 		if ( ! $this->valid || empty( $patterns ) ) {
@@ -77,6 +79,7 @@ trait Matching {
 	 * @param string $pattern Pattern to match against.
 	 *
 	 * @return bool True if email matches the pattern.
+	 * @since 1.0.0
 	 */
 	public function matches_pattern( string $pattern ): bool {
 		if ( ! $this->valid ) {
@@ -126,6 +129,7 @@ trait Matching {
 	 * @param string $pattern The pattern to validate.
 	 *
 	 * @return bool True if valid pattern.
+	 * @since 1.0.0
 	 */
 	public static function is_valid_pattern( string $pattern ): bool {
 		$pattern = trim( $pattern );
@@ -164,6 +168,7 @@ trait Matching {
 	 * @param array $patterns List of patterns.
 	 *
 	 * @return array Valid patterns only.
+	 * @since 1.0.0
 	 */
 	public static function filter_valid_patterns( array $patterns ): array {
 		return array_filter( $patterns, [ self::class, 'is_valid_pattern' ] );

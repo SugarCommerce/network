@@ -16,8 +16,6 @@ declare( strict_types=1 );
 namespace SugarCommerce\Network\Referrer;
 
 /**
- * Class Campaigns
- *
  * The same tables as the JavaScript package @flarecart/referrer
  * (src/campaigns.js), in the same order, so the two can be kept in step.
  *
