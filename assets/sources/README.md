@@ -10,7 +10,7 @@ from; CC0 does not license a trademark, and nothing here suggests an endorsement
 
 The drawings match Simple Icons 16.38.0, except `openai.svg` and `slack.svg`: version 16 removed both marks, so these two are the version 15 drawings, kept so ChatGPT and Slack visits still have a picture.
 
-Which source gets which file, and which colour, is `ArrayPress\ReferrerUtils\Icons` (`src/Icons.php`). To add one: put
+Which source gets which file, and which colour, is `SugarCommerce\Network\Referrer\Icons` (`src/Referrer/Icons.php`). To add one: put
 the SVG here under a name of lower-case letters and digits, add the source's name -- exactly as the `Sources` or
 `Campaigns` table spells it -- to `Icons::FILES` and `Icons::COLORS`, and run the suite, which checks every file is
 used and every entry has a file.

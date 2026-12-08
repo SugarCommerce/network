@@ -34,5 +34,6 @@ One folder per part of the library:
 - **MovingTest** -- the static call that replaces each of the old libraries'
   global helpers, and wp-server-utils' new names.
 
-The shared tables (`fixtures/*.json`) are written by the JavaScript packages
+The shared tables (`Referrer/fixtures/sources.json`,
+`UserAgent/fixtures/agents.json`) are written by the JavaScript packages
 and read here, so the same input gets the same answer on both sides.
