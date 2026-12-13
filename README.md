@@ -135,6 +135,7 @@ decide nothing.
 
 ```php
 IP::canonical( '2001:DB8:0::1' );            // "2001:db8::1" -- one spelling to store
+IP::block( '2001:db8:85a3:8d3::7348' );      // "2001:db8:85a3:8d3::" -- what to count a visitor by
 Range::normalize( '203.0.113.77/24' );       // "203.0.113.0/24"
 Range::normalize( '203.0.113.*' );           // "203.0.113.0/24"
 Range::normalize( '2001:db8:*' );            // "2001:db8::/32" -- groups left off the end are stars
@@ -152,6 +153,11 @@ address compared as an address whatever its spelling. `IP::is_match()`,
 `is_in_range()`, `matches_wildcard()`, `is_valid_pattern()`,
 `is_valid_range()` and `is_valid_wildcard()` keep their names and read with
 it, so what a list matches and what its sanitiser keeps always agree.
+
+`IP::block()` is what to count one visitor by -- failed sign-ins before a
+lockout, requests before a limit. An IPv4 address is itself. An IPv6 visitor
+is handed a /64 at the least and can send every request from a new address
+in it, so a count kept by address never reaches two: the block is the /64.
 
 `IP::is_private()` is PHP's reading. `IP::is_public()` is stricter: it refuses
 carrier-grade NAT, the documentation blocks and multicast, and sees through

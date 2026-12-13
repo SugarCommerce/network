@@ -218,6 +218,45 @@ class IP {
 	}
 
 	/**
+	 * The addresses one visitor is counted by: an IPv4 address is itself,
+	 * an IPv6 address is its /64.
+	 *
+	 * For counting what one visitor does: failed sign-ins before a lockout,
+	 * requests before a rate limit. An IPv4 visitor has one address. An
+	 * IPv6 visitor is handed a /64 at the least -- eighteen quintillion
+	 * addresses -- and can send every request from a new one, so a count
+	 * kept by address never reaches two. The /64 is what a network hands
+	 * out, so it is what stands for whoever is on it.
+	 *
+	 *   IP::block( '203.0.113.9' );                          // "203.0.113.9"
+	 *   IP::block( '2001:db8:85a3:8d3:1319:8a2e:370:7348' ); // "2001:db8:85a3:8d3::"
+	 *
+	 * In one spelling, as {@see self::canonical()} gives it, and an IPv4
+	 * address carried inside an IPv6 one is the IPv4 address.
+	 *
+	 * @since 1.6.0
+	 *
+	 * @param string $ip What might be an address, in any spelling.
+	 *
+	 * @return string|null The address, or its /64's first; null when it is not one.
+	 */
+	public static function block( string $ip ): ?string {
+		$packed = self::pack( $ip );
+
+		if ( null === $packed ) {
+			return null;
+		}
+
+		if ( 16 === strlen( $packed ) ) {
+			$packed = substr( $packed, 0, 8 ) . str_repeat( "\0", 8 );
+		}
+
+		$block = inet_ntop( $packed );
+
+		return false === $block ? null : $block;
+	}
+
+	/**
 	 * An address as the bytes it is: four for IPv4, sixteen for IPv6.
 	 *
 	 * The form addresses are compared in. Packed, they sort as bytes in
