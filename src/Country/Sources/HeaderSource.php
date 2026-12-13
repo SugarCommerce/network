@@ -89,6 +89,39 @@ abstract class HeaderSource implements Source {
 	}
 
 	/**
+	 * Whether an edge out on the internet writes the header, where the
+	 * default is the nearest proxy.
+	 *
+	 * A CDN's header reaches a proxy of your own unchanged, so the proxy's
+	 * connection says nothing about who wrote it: the request has to have
+	 * come through the CDN ({@see TrustedProxies::came_through()}).
+	 *
+	 * @return bool
+	 * @since 1.6.0
+	 */
+	protected function written_at_edge(): bool {
+		return false;
+	}
+
+	/**
+	 * Whether one of the named proxies wrote the header on this request.
+	 *
+	 * @param array $server `$_SERVER`, or a stand-in for it.
+	 *
+	 * @return bool
+	 * @since 1.6.0
+	 */
+	private function from_named_proxy( array $server ): bool {
+		if ( $this->written_at_edge() ) {
+			return $this->proxies->came_through( $server );
+		}
+
+		$remote = ClientIp::direct( $server );
+
+		return null !== $remote && $this->proxies->trusts( $remote );
+	}
+
+	/**
 	 * @inheritDoc
 	 */
 	#[\Override]
@@ -101,12 +134,8 @@ abstract class HeaderSource implements Source {
 
 		// Connection gate: the header is the client's to write unless one of
 		// the named proxies wrote it.
-		if ( null !== $this->proxies && ! $this->proxies->any_address ) {
-			$remote = ClientIp::direct( $server );
-
-			if ( null === $remote || ! $this->proxies->trusts( $remote ) ) {
-				return null;
-			}
+		if ( null !== $this->proxies && ! $this->proxies->any_address && ! $this->from_named_proxy( $server ) ) {
+			return null;
 		}
 
 		// Signature gate.

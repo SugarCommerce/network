@@ -256,4 +256,42 @@ final class TrustedProxiesTest extends TestCase {
 			)
 		);
 	}
+
+	/**
+	 * came_through() is for a header the edge writes: the connection is
+	 * one of the proxies, and when that one is local, so is whoever
+	 * connected to it.
+	 */
+	public function test_a_request_came_through_the_edge_or_did_not(): void {
+		$from = static fn ( string $remote, string $forwarded = '' ): array => array_filter(
+			[
+				'REMOTE_ADDR'          => $remote,
+				'HTTP_X_FORWARDED_FOR' => $forwarded,
+			]
+		);
+
+		$edge = TrustedProxies::for_source( 'cloudflare' );
+		$both = TrustedProxies::for_source( 'cloudflare_local' );
+
+		$this->assertTrue( $edge->came_through( $from( '173.245.48.9' ) ), 'From the edge itself.' );
+		$this->assertFalse( $edge->came_through( $from( '198.51.100.20' ) ), 'From a stranger.' );
+		$this->assertFalse( $edge->came_through( $from( '10.0.0.5', '203.0.113.9, 173.245.48.9' ) ), 'A local proxy nobody named.' );
+		$this->assertFalse( $edge->came_through( [] ), 'No connection at all.' );
+
+		$this->assertTrue( $both->came_through( $from( '173.245.48.9' ) ) );
+		$this->assertTrue( $both->came_through( $from( '10.0.0.5', '203.0.113.9, 173.245.48.9' ) ), 'The edge reached the local proxy.' );
+		$this->assertTrue( $both->came_through( $from( '127.0.0.1', '203.0.113.9, 2606:4700::1, 10.0.0.5' ) ), 'Through two of your own.' );
+		$this->assertFalse( $both->came_through( $from( '10.0.0.5', '173.245.48.9, 198.51.100.20' ) ), 'A stranger reached it, naming the edge.' );
+		$this->assertFalse( $both->came_through( $from( '10.0.0.5' ) ), 'Nobody said who reached it.' );
+		$this->assertFalse( $both->came_through( $from( '10.0.0.5', '10.0.0.7' ) ), 'It never left the private network.' );
+
+		// Only your own proxies: there is no edge to have come through.
+		$this->assertFalse( TrustedProxies::local()->came_through( $from( '10.0.0.5', '203.0.113.9' ) ) );
+		$this->assertFalse( TrustedProxies::none()->came_through( $from( '10.0.0.5', '203.0.113.9' ) ) );
+
+		// The live request, given nothing.
+		$_SERVER['REMOTE_ADDR'] = '173.245.48.9';
+		$this->assertTrue( $edge->came_through() );
+		unset( $_SERVER['REMOTE_ADDR'] );
+	}
 }

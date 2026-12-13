@@ -17,6 +17,7 @@ use SugarCommerce\Network\Country\Sources\Fastly;
 use SugarCommerce\Network\Country\Sources\Generic;
 use SugarCommerce\Network\Country\Sources\ServerGeoIP;
 use SugarCommerce\Network\Country\Source;
+use SugarCommerce\Network\TrustedProxies;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -269,6 +270,57 @@ final class SourceTest extends TestCase {
 		) )->resolve( [ 'REMOTE_ADDR' => '203.0.113.1' ] );
 
 		$this->assertSame( [ 'REMOTE_ADDR' => '203.0.113.1' ], $seen );
+	}
+
+	/**
+	 * A CDN's header reaches a proxy of your own unchanged, so behind one
+	 * it is believed only when the CDN is who connected to the proxy. A
+	 * header your own proxy writes is believed from the proxy.
+	 */
+	public function test_an_edge_header_through_a_local_proxy_needs_the_edge_to_have_reached_it(): void {
+		$trust  = TrustedProxies::for_source( 'cloudflare_local' );
+		$source = new Cloudflare( $trust );
+		$sent   = [
+			'REMOTE_ADDR'       => '10.0.0.5',
+			'HTTP_CF_IPCOUNTRY' => 'GB',
+			'HTTP_CF_RAY'       => '8a1b2c3d4e5f6789-LHR',
+		];
+
+		$this->assertSame( 'GB', $source->resolve( $sent + [ 'HTTP_X_FORWARDED_FOR' => '203.0.113.9, 173.245.48.9' ] ) );
+		$this->assertNull( $source->resolve( $sent + [ 'HTTP_X_FORWARDED_FOR' => '173.245.48.9, 198.51.100.20' ] ), 'Reached round Cloudflare.' );
+		$this->assertNull( $source->resolve( $sent ), 'Nobody said who reached the proxy.' );
+
+		foreach ( [ new CloudFront( $trust ), new Fastly( $trust ), new BunnyCDN( $trust ) ] as $edge ) {
+			$this->assertNull(
+				$edge->resolve(
+					[
+						'REMOTE_ADDR'                    => '10.0.0.5',
+						'HTTP_X_FORWARDED_FOR'           => '198.51.100.20',
+						'HTTP_CLOUDFRONT_VIEWER_COUNTRY' => 'GB',
+						'HTTP_FASTLY_CLIENT_COUNTRY'     => 'GB',
+						'HTTP_X_COUNTRY_CODE'            => 'GB',
+						'HTTP_CDN_LOOPCOUNTRY'           => 'GB',
+						'HTTP_VIA'                       => '1.1 varnish, 1.1 abc.cloudfront.net (CloudFront)',
+						'HTTP_X_AMZ_CF_ID'               => 'abc',
+						'HTTP_FASTLY_CLIENT_IP'          => '198.51.100.20',
+						'HTTP_CDN_REQUESTID'             => 'abc',
+					]
+				),
+				$edge->get_name() . ' believed a header a stranger sent through the proxy.'
+			);
+		}
+
+		// The proxy's own header, from the proxy.
+		$this->assertSame(
+			'GB',
+			( new Generic( TrustedProxies::local() ) )->resolve(
+				[
+					'REMOTE_ADDR'          => '10.0.0.5',
+					'HTTP_X_FORWARDED_FOR' => '198.51.100.20',
+					'HTTP_X_COUNTRY_CODE'  => 'GB',
+				]
+			)
+		);
 	}
 
 	/**

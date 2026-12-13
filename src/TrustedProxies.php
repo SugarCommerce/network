@@ -361,6 +361,53 @@ final class TrustedProxies {
 	}
 
 	/**
+	 * Whether a request came in through one of these proxies that is out
+	 * on the internet: an edge, whose own headers -- a country, a ray id,
+	 * a network -- are then true.
+	 *
+	 * The connection has to be one of these proxies. When it is one on
+	 * this host or a private network, that is not enough: such a proxy
+	 * passes on every header it was sent, by whoever sent it, and vouches
+	 * only for the address it added to `X-Forwarded-For`. So that address
+	 * -- the nearest hop that is not local -- has to be one of these
+	 * proxies too. Without it, anybody who reaches the local proxy round
+	 * the edge writes the edge's headers themselves.
+	 *
+	 *     $trust = TrustedProxies::for_source( 'cloudflare_local' );
+	 *
+	 *     // 10.0.0.5 passing on what 173.245.48.5 (Cloudflare) sent it.
+	 *     $trust->came_through( [ 'REMOTE_ADDR' => '10.0.0.5', 'HTTP_X_FORWARDED_FOR' => '203.0.113.9, 173.245.48.5' ] ); // true
+	 *
+	 *     // 10.0.0.5 passing on what a stranger sent it.
+	 *     $trust->came_through( [ 'REMOTE_ADDR' => '10.0.0.5', 'HTTP_X_FORWARDED_FOR' => '173.245.48.5, 203.0.113.9' ] ); // false
+	 *
+	 * For a header the nearest proxy writes itself, ask {@see self::trusts()}
+	 * of the connection instead.
+	 *
+	 * @param array|null $server `$_SERVER`, or a stand-in for it. Null
+	 *                           reads the live request.
+	 *
+	 * @return bool False for a request that never left a private network.
+	 * @since 1.6.0
+	 */
+	public function came_through( ?array $server = null ): bool {
+		$server = Server::get( $server );
+		$remote = ClientIp::direct( $server );
+
+		if ( null === $remote || ! $this->trusts( $remote ) ) {
+			return false;
+		}
+
+		if ( ! IP::is_local( $remote ) ) {
+			return true;
+		}
+
+		$hop = ClientIp::walk( Server::header( $server, self::FORWARDED_FOR ), self::local() )['client'];
+
+		return null !== $hop && $this->trusts( $hop );
+	}
+
+	/**
 	 * A header's name, with anything that cannot be in one taken out.
 	 *
 	 * Letters, digits and hyphens, sixty-four at most: a name is looked

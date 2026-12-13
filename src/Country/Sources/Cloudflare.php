@@ -40,6 +40,12 @@ final class Cloudflare extends HeaderSource {
 
 	/** @inheritDoc */
 	#[\Override]
+	protected function written_at_edge(): bool {
+		return true;
+	}
+
+	/** @inheritDoc */
+	#[\Override]
 	protected function get_header(): string {
 		return 'HTTP_CF_IPCOUNTRY';
 	}

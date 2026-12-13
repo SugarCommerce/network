@@ -211,6 +211,14 @@ $cloudflare->tls_version();          // "https", from CF-Visitor
 Each returns nothing when the request did not come through Cloudflare, so a
 visitor reaching the origin directly cannot set them.
 
+Behind a proxy of your own as well, hand over both:
+`new Cloudflare( TrustedProxies::for_source( 'cloudflare_local' ) )`. Your
+proxy passes on every header it is sent, so Cloudflare's are believed only
+when Cloudflare is who connected to it -- the nearest address in
+`X-Forwarded-For` that is not local is one of Cloudflare's. That is
+`TrustedProxies::came_through()`, and the country sources named for a CDN
+ask it too.
+
 ## Country
 
 ```php

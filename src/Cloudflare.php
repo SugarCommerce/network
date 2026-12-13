@@ -74,9 +74,7 @@ final class Cloudflare {
 	 * @since 1.0.0
 	 */
 	public function is_active( ?array $server = null ): bool {
-		$remote = ClientIp::direct( Server::get( $server ) );
-
-		return null !== $remote && $this->proxies()->trusts( $remote );
+		return $this->proxies()->came_through( $server );
 	}
 
 	/**

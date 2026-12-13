@@ -36,6 +36,12 @@ final class BunnyCDN extends HeaderSource {
 
 	/** @inheritDoc */
 	#[\Override]
+	protected function written_at_edge(): bool {
+		return true;
+	}
+
+	/** @inheritDoc */
+	#[\Override]
 	protected function get_header(): string {
 		return 'HTTP_CDN_LOOPCOUNTRY';
 	}

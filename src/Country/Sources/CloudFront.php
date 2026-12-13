@@ -41,6 +41,12 @@ final class CloudFront extends HeaderSource {
 
 	/** @inheritDoc */
 	#[\Override]
+	protected function written_at_edge(): bool {
+		return true;
+	}
+
+	/** @inheritDoc */
+	#[\Override]
 	protected function get_header(): string {
 		return 'HTTP_CLOUDFRONT_VIEWER_COUNTRY';
 	}

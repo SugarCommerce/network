@@ -98,16 +98,53 @@ final class CloudflareTest extends TestCase {
 		$_SERVER['REMOTE_ADDR'] = '104.16.1.1';
 		$this->assertTrue( ( new Cloudflare( IP::trust() ) )->is_tor() );
 
-		// A local proxy is in IP::trust(), and not in Cloudflare's own list.
-		$_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+		// A local proxy is in IP::trust(), and not in Cloudflare's own list:
+		// believed for what Cloudflare sent it, and for nothing else.
+		$_SERVER['REMOTE_ADDR']          = '127.0.0.1';
+		$_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.9, 104.16.1.1';
 		$this->assertTrue( ( new Cloudflare( IP::trust() ) )->is_tor() );
 		$this->assertFalse( ( new Cloudflare() )->is_tor() );
 
 		$_SERVER['HTTP_CF_IPCOUNTRY'] = 'GB';
 		$this->assertFalse( ( new Cloudflare( IP::trust() ) )->is_tor() );
 
-		unset( $_SERVER['HTTP_CF_IPCOUNTRY'], $_SERVER['REMOTE_ADDR'] );
+		unset( $_SERVER['HTTP_CF_IPCOUNTRY'], $_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_X_FORWARDED_FOR'] );
 		$this->assertFalse( ( new Cloudflare( IP::trust() ) )->is_tor() );
+	}
+
+	/**
+	 * A proxy of your own passes on every header it is sent. So behind one,
+	 * Cloudflare's headers are Cloudflare's only when Cloudflare is who
+	 * connected to it; reached round Cloudflare, they are the visitor's.
+	 */
+	public function test_through_a_local_proxy_the_headers_are_believed_only_when_cloudflare_reached_it(): void {
+		$cloudflare = new Cloudflare( TrustedProxies::for_source( 'cloudflare_local' ) );
+		$sent       = [
+			'REMOTE_ADDR'       => '10.0.0.5',
+			'HTTP_CF_IPCOUNTRY' => 'GB',
+			'HTTP_CF_RAY'       => '8a1b2c3d4e5f6789-LHR',
+		];
+
+		$through = $sent + [ 'HTTP_X_FORWARDED_FOR' => '203.0.113.9, ' . self::EDGE ];
+
+		$this->assertTrue( $cloudflare->is_active( $through ) );
+		$this->assertSame( 'GB', $cloudflare->country( $through ) );
+
+		// Two of your own in a row.
+		$this->assertTrue( $cloudflare->is_active( $sent + [ 'HTTP_X_FORWARDED_FOR' => '203.0.113.9, ' . self::EDGE . ', 10.0.0.9' ] ) );
+
+		// Round Cloudflare: the stranger is who connected to the proxy,
+		// whatever they wrote to the left of that.
+		$round = $sent + [ 'HTTP_X_FORWARDED_FOR' => self::EDGE . ', 198.51.100.20' ];
+
+		$this->assertFalse( $cloudflare->is_active( $round ) );
+		$this->assertNull( $cloudflare->country( $round ) );
+		$this->assertNull( $cloudflare->ray_id( $round ) );
+
+		// And from the private network itself, with no word of who connected.
+		$this->assertFalse( $cloudflare->is_active( $sent ) );
+		$this->assertFalse( $cloudflare->is_active( $sent + [ 'HTTP_X_FORWARDED_FOR' => '10.0.0.7' ] ) );
+		$this->assertFalse( $cloudflare->is_active( $sent + [ 'HTTP_X_FORWARDED_FOR' => 'not an address' ] ) );
 	}
 
 	/**

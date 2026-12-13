@@ -41,6 +41,12 @@ final class Fastly extends HeaderSource {
 
 	/** @inheritDoc */
 	#[\Override]
+	protected function written_at_edge(): bool {
+		return true;
+	}
+
+	/** @inheritDoc */
+	#[\Override]
 	protected function get_header(): string {
 		return 'HTTP_FASTLY_CLIENT_COUNTRY';
 	}
