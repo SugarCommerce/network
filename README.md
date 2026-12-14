@@ -89,6 +89,9 @@ $trust = TrustedProxies::for_source( 'balancer', $typed_header, null, [ '198.51.
 $ip    = ClientIp::resolve( null, $trust );
 ```
 
+`TrustedProxies::labels()` is the choices for that screen, in plain words and translated -- "Directly (nothing in front
+of this site)", "Through Cloudflare", "Through a load balancer from your host" -- keyed and ordered as the sources are.
+
 `IP::get()` is the older call: it trusts Cloudflare and a local proxy at
 once, and returns null for a private address unless `IP::get( true )`. It reads
 `CF-Connecting-IP` only from Cloudflare's own addresses, then

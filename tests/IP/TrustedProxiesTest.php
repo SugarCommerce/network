@@ -294,4 +294,20 @@ final class TrustedProxiesTest extends TestCase {
 		$this->assertTrue( $edge->came_through() );
 		unset( $_SERVER['REMOTE_ADDR'] );
 	}
+
+	/**
+	 * A label for every source for_source() reads, in its order, and no
+	 * other: a choice on a settings screen that trusted nothing would be
+	 * a setting that silently does nothing.
+	 */
+	public function test_every_source_has_a_label(): void {
+		$labels = TrustedProxies::labels();
+
+		$this->assertSame( TrustedProxies::SOURCES, array_keys( $labels ) );
+		$this->assertSame( 'Through Cloudflare', $labels['cloudflare'] );
+
+		foreach ( $labels as $source => $label ) {
+			$this->assertNotSame( '', trim( $label ), "{$source} has no label." );
+		}
+	}
 }

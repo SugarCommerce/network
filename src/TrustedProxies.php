@@ -408,6 +408,37 @@ final class TrustedProxies {
 	}
 
 	/**
+	 * The ways a site can be reached, in words a settings screen offers.
+	 *
+	 *     TrustedProxies::labels();
+	 *     // [ 'direct' => 'Directly (nothing in front of this site)', 'cloudflare' => 'Through Cloudflare', ... ]
+	 *
+	 * Keyed by {@see self::SOURCES}, in that order, so every choice it
+	 * offers is one for_source() reads. Translated in the `sugarcommerce`
+	 * domain.
+	 *
+	 * @return array<string, string> Source => label.
+	 * @since 1.1.0
+	 */
+	public static function labels(): array {
+		$labels = [
+			'direct'           => __( 'Directly (nothing in front of this site)', 'sugarcommerce' ),
+			'cloudflare'       => __( 'Through Cloudflare', 'sugarcommerce' ),
+			'cloudflare_local' => __( 'Through Cloudflare, then a proxy on this server or private network', 'sugarcommerce' ),
+			'local'            => __( 'Through a proxy on this server or private network (such as nginx)', 'sugarcommerce' ),
+			'balancer'         => __( 'Through a load balancer from your host', 'sugarcommerce' ),
+		];
+
+		$ordered = [];
+
+		foreach ( self::SOURCES as $source ) {
+			$ordered[ $source ] = $labels[ $source ];
+		}
+
+		return $ordered;
+	}
+
+	/**
 	 * A header's name, with anything that cannot be in one taken out.
 	 *
 	 * Letters, digits and hyphens, sixty-four at most: a name is looked
