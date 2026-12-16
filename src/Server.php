@@ -301,9 +301,10 @@ final class Server {
 	 * Whether the server can send a file for PHP (`X-Sendfile`,
 	 * `X-Accel-Redirect`).
 	 *
-	 * Apache with mod_xsendfile; LiteSpeed always. nginx needs an
-	 * `internal` location nobody can see from PHP, so it is false unless
-	 * the `sugarcommerce_nginx_xsendfile` filter says it is set up.
+	 * Apache with mod_xsendfile. Not LiteSpeed, whose own header names an
+	 * address and not a path. nginx needs an `internal` location nobody
+	 * can see from PHP, so it is false unless the
+	 * `sugarcommerce_nginx_xsendfile` filter says it is set up.
 	 *
 	 * @param array|null $server `$_SERVER`, or a stand-in.
 	 *
@@ -313,10 +314,6 @@ final class Server {
 	public static function has_xsendfile( ?array $server = null ): bool {
 		if ( self::is_apache( $server ) ) {
 			return in_array( 'mod_xsendfile', self::modules() ?? [], true );
-		}
-
-		if ( self::is_litespeed( $server ) ) {
-			return true;
 		}
 
 		if ( self::is_nginx( $server ) ) {

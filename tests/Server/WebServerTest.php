@@ -181,8 +181,8 @@ final class WebServerTest extends TestCase {
 	}
 
 	/**
-	 * X-Sendfile: Apache with the module, LiteSpeed always, nginx only
-	 * when the site says so.
+	 * X-Sendfile: Apache with the module, nginx only when the site says
+	 * so, LiteSpeed never.
 	 */
 	public function test_xsendfile(): void {
 		$apache = $this->on( 'Apache/2.4' );
@@ -194,7 +194,7 @@ final class WebServerTest extends TestCase {
 		$GLOBALS['ru_apache_modules'] = [ 'mod_rewrite' ];
 		$this->assertFalse( Server::has_xsendfile( $apache ) );
 
-		$this->assertTrue( Server::has_xsendfile( $this->on( 'LiteSpeed' ) ) );
+		$this->assertFalse( Server::has_xsendfile( $this->on( 'LiteSpeed' ) ) );
 
 		$nginx = $this->on( 'nginx/1.27.0' );
 		$this->assertFalse( Server::has_xsendfile( $nginx ) );

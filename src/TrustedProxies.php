@@ -187,9 +187,12 @@ final class TrustedProxies {
 	 * Cloudflare's addresses, believed for `CF-Connecting-IP`, then
 	 * `X-Forwarded-For`.
 	 *
-	 * Nothing can connect from Cloudflare's addresses but Cloudflare, and
-	 * Cloudflare always overwrites its header, so this cannot be faked
-	 * from outside.
+	 * For a site that is behind Cloudflare, which overwrites the header on
+	 * every request to one. On a site that is not, somebody's Cloudflare
+	 * Worker may set the header itself (Cloudflare's docs, "HTTP headers"),
+	 * and its addresses are shared by all its customers: there the visitor
+	 * could choose the address they are counted by, and none() is the
+	 * safer answer.
 	 *
 	 * @param array|null $ranges A fresher list from
 	 *                           https://www.cloudflare.com/ips/, used in
