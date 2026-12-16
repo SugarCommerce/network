@@ -505,7 +505,9 @@ final class SafeUrl {
 		$port = $port > 0 ? $port : ( 'https' === strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ) ? 443 : 80 );
 
 		$pin = static function ( $handle ) use ( $host, $port, $ip ): void {
-			if ( defined( 'CURLOPT_RESOLVE' ) && $handle instanceof \CurlHandle ) {
+			// An IPv6 address in the URL is what was checked, with no answer
+			// to pin; some curls refuse the request over an entry for one.
+			if ( defined( 'CURLOPT_RESOLVE' ) && $handle instanceof \CurlHandle && ! str_contains( $host, ':' ) ) {
 				$address = str_contains( $ip, ':' ) ? '[' . $ip . ']' : $ip;
 
 				curl_setopt( $handle, CURLOPT_RESOLVE, [ $host . ':' . $port . ':' . $address ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- the only way to pin the connection; this is WordPress's own curl handle.

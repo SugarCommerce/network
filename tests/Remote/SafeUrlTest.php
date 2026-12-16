@@ -465,6 +465,23 @@ final class SafeUrlTest extends TestCase {
 	}
 
 	/**
+	 * An IPv6 address in the URL has no DNS answer to pin, and some curls
+	 * refuse the whole request over an entry with one in the name's place.
+	 */
+	public function test_an_ipv6_address_in_the_url_is_not_pinned(): void {
+		if ( ! function_exists( 'curl_init' ) ) {
+			$this->markTestSkipped( 'No curl.' );
+		}
+
+		$GLOBALS['rs_http'] = [ su_answer( 200 ) ];
+
+		$this->guard( [ 'fd00::20' => [ 'fd00::20' ] ], [ 'allow_private' => true ] )->request( 'PUT', 'http://[fd00::20]:9000/key' );
+
+		$this->assertCount( 1, $GLOBALS['rs_requests'] );
+		$this->assertNull( $GLOBALS['rs_requests'][0]['args']['pin'] );
+	}
+
+	/**
 	 * Any other method passes the same checks: a PUT inside the network is
 	 * never made, a DELETE to metadata never even with private allowed.
 	 */
