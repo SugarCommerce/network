@@ -96,6 +96,31 @@ final class UserAgentTest extends TestCase {
 		);
 	}
 
+	#[DataProvider( 'device_names' )]
+	public function test_device_name( string $agent, ?string $expected ): void {
+		$this->assertSame( $expected, UserAgent::device_name( $agent ) );
+	}
+
+	/** @return array<string, array{0: string, 1: string|null}> */
+	public static function device_names(): array {
+		return array(
+			'iphone'        => array( self::IPHONE, 'iPhone' ),
+			'ipad'          => array( self::IPAD, 'iPad' ),
+			'ipod'          => array( 'Mozilla/5.0 (iPod touch; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1', 'iPod' ),
+			'in-app iphone' => array( self::INSTAGRAM, 'iPhone' ),
+			'mac'           => array( self::SAFARI, 'Mac' ),
+			// No version: nobody calls theirs a "Windows 10/11".
+			'windows'       => array( self::FIREFOX, 'Windows' ),
+			'windows 7'     => array( 'Mozilla/5.0 (Windows NT 6.1; WOW64; Trident/7.0; rv:11.0) like Gecko', 'Windows' ),
+			'windows phone' => array( 'Mozilla/5.0 (Windows Phone 10.0; Android 6.0.1; Microsoft; Lumia 950) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/52.0.2743.116 Mobile Safari/537.36 Edge/15.15254', 'Windows Phone' ),
+			'android'       => array( self::ANDROID, 'Android' ),
+			'chromebook'    => array( self::CHROMEBOOK, 'Chromebook' ),
+			'linux'         => array( 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:131.0) Gecko/20100101 Firefox/131.0', 'Linux' ),
+			'unknown'       => array( 'curl/8.7.1', null ),
+			'empty'         => array( '', null ),
+		);
+	}
+
 	public function test_every_name_that_can_be_returned_is_listed(): void {
 		// One name each, though Chrome and Firefox each have two patterns.
 		$this->assertSame( array_unique( UserAgent::browsers() ), UserAgent::browsers() );

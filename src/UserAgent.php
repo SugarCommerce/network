@@ -293,6 +293,43 @@ final readonly class UserAgent {
 	}
 
 	/**
+	 * The device as its owner would name it: what "Safari on iPhone" says
+	 * after the "on".
+	 *
+	 * Built from os(), with the phone, tablet or iPod an iOS agent names
+	 * and no Windows version (which a person does not call their PC). An
+	 * iPad that asks for desktop sites, iPadOS's default, says it is a Mac
+	 * and is one here too: nothing in the agent tells them apart.
+	 *
+	 * @since 2.3.0
+	 *
+	 * @param string $agent User-agent string.
+	 *
+	 * @return string|null e.g. `iPhone`, `iPad`, `Mac`, `Windows`,
+	 *                     `Android`, `Chromebook`, `Linux`. Null when the
+	 *                     system is unrecognised.
+	 */
+	public static function device_name( string $agent ): ?string {
+		$agent = self::normalise( $agent );
+		$os    = self::os( $agent );
+
+		if ( null === $os ) {
+			return null;
+		}
+
+		if ( 'iOS' === $os ) {
+			return 1 === preg_match( '/\b(iPhone|iPad|iPod)\b/', $agent, $found ) ? $found[1] : 'iPhone';
+		}
+
+		return match ( true ) {
+			'macOS' === $os                                              => 'Mac',
+			'ChromeOS' === $os                                           => 'Chromebook',
+			'Windows Phone' !== $os && str_starts_with( $os, 'Windows' ) => 'Windows',
+			default                                                      => $os,
+		};
+	}
+
+	/**
 	 * A browser's, a system's or a tool's logo, by the name this class
 	 * gives it: `Chrome`, `macOS`, `curl`.
 	 *

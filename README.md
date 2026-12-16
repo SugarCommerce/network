@@ -269,6 +269,7 @@ Request::is_post();            // whether a form was posted
 Request::nonce();              // the posted _wpnonce, cleaned, for wp_verify_nonce()
 
 UserAgent::parse( $agent );    // everything at once, from a string you pass
+UserAgent::device_name( $agent ); // "iPhone", "Mac", "Windows": the device as its owner names it
 UserAgent::clean( $agent );    // trimmed, capped at 512, null for nothing -- ready to store
 ClientHints::windows_version(); // "Windows 11", which no user agent can say
 ```
