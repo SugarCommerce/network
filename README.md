@@ -197,10 +197,14 @@ use SugarCommerce\Network\Host;
 Host::normalize( 'https://Shop.Example.com/page' );   // "shop.example.com"; "" for an IP or one label
 Host::is_within( 'a.example.com', 'example.com' );     // true; "evil-example.com" is not
 Host::is_loopback( 'app.localhost:3000' );             // true; "localhost.evil.example" is not
+Host::is_public( 'shop.local' );                       // false: no server elsewhere can reach it, by its name alone
 Host::without_port( '[::1]:8080' );                    // "::1"
 Host::parents( 'pat@mail.shady.example' );             // [ "mail.shady.example", "shady.example" ]
 Host::suffixes( 'example.co.uk' );                     // [ "uk", "co.uk" ]
 ```
+
+`Url` says what an address starts with: `Url::is_http( $value )`, `Url::has_scheme( 's3://bucket' )`,
+`Url::scheme( 'mailto:pat@example.com' )` and `Url::without_scheme( $url )`, for showing one.
 
 `is_within()` refuses a host a browser would not go to, such as
 `evil.com\.example.com`, the classic way past a redirect allowlist.
@@ -434,7 +438,7 @@ use SugarCommerce\Network\Server;
 Server::software();                 // "nginx/1.27.0"
 Server::is_nginx();                 // Flywheel, which Local runs, counts
 Server::supports_htaccess();        // Apache with mod_rewrite seen
-Server::has_xsendfile();            // Apache with mod_xsendfile, LiteSpeed; nginx when the filter says so
+Server::has_xsendfile();            // Apache with mod_xsendfile; nginx when the filter says so
 Server::port();                     // 1-65535, else 443 or 80
 ```
 

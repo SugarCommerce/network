@@ -167,4 +167,40 @@ final class HostTest extends TestCase {
 			'userinfo'                    => [ 'user@localhost', false ],
 		];
 	}
+
+	/**
+	 * Whether a server elsewhere could reach it, by its name.
+	 *
+	 * @param string $host     Given.
+	 * @param bool   $expected Wanted.
+	 */
+	#[DataProvider( 'reachable_hosts' )]
+	public function test_a_host_the_internet_could_reach( string $host, bool $expected ): void {
+		$this->assertSame( $expected, Host::is_public( $host ) );
+	}
+
+	/**
+	 * @return array<string, array{0: string, 1: bool}>
+	 */
+	public static function reachable_hosts(): array {
+		return [
+			'a name'               => [ 'shop.example.com', true ],
+			'a name and port'      => [ 'Shop.Example.com:8443', true ],
+			'a trailing dot'       => [ 'shop.example.com.', true ],
+			'looks like one'       => [ 'local.example.com', true ],
+			'a public v4'          => [ '93.184.216.34', true ],
+			'a public v6'          => [ '[2606:4700::1111]:443', true ],
+			'nothing'              => [ '', false ],
+			'localhost'            => [ 'localhost', false ],
+			'localhost and a port' => [ 'localhost:8080', false ],
+			'no dot'               => [ 'intranet', false ],
+			'a Local site'         => [ 'shop.local', false ],
+			'a Local site, dotted' => [ 'shop.local.', false ],
+			'a test site'          => [ 'SHOP.TEST', false ],
+			'a home network'       => [ 'nas.home.arpa', false ],
+			'a private v4'         => [ '192.168.1.4:8080', false ],
+			'this machine'         => [ '127.0.0.1', false ],
+			'this machine, v6'     => [ '[::1]', false ],
+		];
+	}
 }

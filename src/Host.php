@@ -35,6 +35,8 @@ namespace SugarCommerce\Network;
  *  - **"Is this this machine?"** `localhost.evil.example` and
  *    `127.0.0.1.nip.io` start like loopback and are somebody else's
  *    names. {@see self::is_loopback()} reads the whole host.
+ *  - **"Could somebody else's server reach it?"** A webhook cannot be sent
+ *    to `shop.local`. {@see self::is_public()} says so before it is tried.
  *  - **Every domain a rule could name.** `pat@mail.shady.example` is at
  *    `mail.shady.example` and at `shady.example`, and ends in `example`:
  *    {@see self::parents()} and {@see self::suffixes()}.
@@ -48,6 +50,12 @@ namespace SugarCommerce\Network;
  * @since 1.0.0
  */
 final class Host {
+
+	/**
+	 * Endings that are never on the public internet: the reserved ones
+	 * (RFC 2606, 6761, 8375) and the ones offices and development sites use.
+	 */
+	private const array PRIVATE_ENDINGS = [ '.local', '.test', '.localhost', '.invalid', '.example', '.internal', '.lan', '.home.arpa' ];
 
 	/**
 	 * One label of a host name.
@@ -200,6 +208,45 @@ final class Host {
 		}
 
 		return $host === $domain || str_ends_with( $host, '.' . $domain );
+	}
+
+	/**
+	 * Whether a server somewhere else could reach a host, by what it is
+	 * called: not this machine, not a name with no dot, not a private
+	 * ending (`.local`, `.test`...), and for an address, a public one.
+	 *
+	 * The name alone is read and nothing is looked up, so a public name
+	 * that points at a private address is still public here. To decide what
+	 * this site may fetch, use {@see Remote\SafeUrl}, which does look.
+	 *
+	 *   Host::is_public( 'shop.example.com' ); // true
+	 *   Host::is_public( 'shop.local' );       // false
+	 *   Host::is_public( '192.168.1.4:8080' ); // false
+	 *
+	 * @since 1.0.0
+	 *
+	 * @param string $host The host, with or without a port.
+	 *
+	 * @return bool
+	 */
+	public static function is_public( string $host ): bool {
+		$host = strtolower( rtrim( self::without_port( trim( $host ) ), '.' ) );
+
+		if ( false !== filter_var( $host, FILTER_VALIDATE_IP ) ) {
+			return IP::is_public( $host );
+		}
+
+		if ( ! str_contains( $host, '.' ) ) {
+			return false;
+		}
+
+		foreach ( self::PRIVATE_ENDINGS as $ending ) {
+			if ( str_ends_with( $host, $ending ) ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
