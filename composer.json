@@ -18,14 +18,7 @@
   "repositories": [
     {
       "type": "path",
-      "url": "../plugin",
-      "options": {
-        "symlink": false
-      }
-    },
-    {
-      "type": "path",
-      "url": "../support",
+      "url": "../*",
       "options": {
         "symlink": false
       }
