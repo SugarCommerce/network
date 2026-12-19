@@ -3,7 +3,7 @@
   "description": "Who a WordPress request comes from: real IP, country and browser.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/sugarcommerce/network",
+  "homepage": "https://github.com/SugarCommerce/network",
   "authors": [
     {
       "name": "David Sherlock",
@@ -47,8 +47,8 @@
   "minimum-stability": "dev",
   "prefer-stable": true,
   "support": {
-    "issues": "https://github.com/sugarcommerce/network/issues",
-    "source": "https://github.com/sugarcommerce/network"
+    "issues": "https://github.com/SugarCommerce/network/issues",
+    "source": "https://github.com/SugarCommerce/network"
   },
   "keywords": [
     "wordpress",
